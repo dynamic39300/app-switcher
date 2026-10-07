@@ -37,52 +37,49 @@ enum OverlayPreview {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let icons = Dictionary(uniqueKeysWithValues: examples.map { ($0.groupID, icon(for: $0)) })
         let applications = applicationMap()
-        let windows = windowMap()
         var urls: [URL] = []
         urls.append(try save("01-applications", directory: directory, style: style, keyMap: applications, icons: icons,
-                             mode: .applications, selectedKey: Key("S", letter: true)))
-        urls.append(try save("02-windows", directory: directory, style: style, keyMap: windows, icons: icons,
-                             mode: .windows, selectedKey: Key("S", letter: true)))
-        urls.append(try save("03-empty", directory: directory, style: style, keyMap: [:], icons: [:], mode: .applications))
-        urls.append(try save("04-failure", directory: directory, style: style, keyMap: applications, icons: icons, mode: .applications,
-                             selectedKey: Key("S", letter: true), message: "未能确认目标窗口已获得焦点，请重新选择应用后重试。"))
-        urls.append(try save("05-narrow", directory: directory, style: style, keyMap: windows, icons: icons,
-                             mode: .windows, selectedKey: Key("S", letter: true), width: 760))
+                             selectedKey: Key("S", letter: true)))
+        urls.append(try save("03-empty", directory: directory, style: style, keyMap: [:], icons: [:]))
+        urls.append(try save("04-failure", directory: directory, style: style, keyMap: applications, icons: icons,
+                             selectedKey: Key("S", letter: true), message: "未能切换到这个应用，请重新选择后重试。"))
+        urls.append(try save("05-narrow", directory: directory, style: style, keyMap: applications, icons: icons,
+                             selectedKey: Key("S", letter: true), width: 760))
         urls.append(try save("06-overflow", directory: directory, style: style, keyMap: overflowMap(), icons: icons,
-                             mode: .applications, selectedKey: Key("1", letter: false)))
-        urls.append(try save("07-loading", directory: directory, style: style, keyMap: [:], icons: [:], mode: .windows, isLoading: true))
+                             selectedKey: Key("1", letter: false)))
+        urls.append(try save("07-loading", directory: directory, style: style, keyMap: [:], icons: [:], isLoading: true))
         urls.append(try save("08-overflow-narrow", directory: directory, style: style, keyMap: overflowMap(), icons: icons,
-                             mode: .applications, selectedKey: Key("1", letter: false), width: 760))
+                             selectedKey: Key("1", letter: false), width: 760))
         urls.append(try save("09-short-screen", directory: directory, style: style, keyMap: overflowMap(), icons: icons,
-                             mode: .applications, selectedKey: Key("1", letter: false), height: 520))
+                             selectedKey: Key("1", letter: false), height: 520))
         urls.append(try save("10-laptop", directory: directory, style: style, keyMap: applications, icons: icons,
-                             mode: .applications, selectedKey: Key("S", letter: true), screenSize: CGSize(width: 1280, height: 720)))
-        urls.append(try save("11-large-screen", directory: directory, style: style, keyMap: windows, icons: icons,
-                             mode: .windows, selectedKey: Key("S", letter: true), screenSize: CGSize(width: 1920, height: 1040)))
+                             selectedKey: Key("S", letter: true), screenSize: CGSize(width: 1280, height: 720)))
+        urls.append(try save("11-large-screen", directory: directory, style: style, keyMap: applications, icons: icons,
+                             selectedKey: Key("S", letter: true), screenSize: CGSize(width: 1920, height: 1040)))
         urls.append(try save("12-ultrawide", directory: directory, style: style, keyMap: overflowMap(), icons: icons,
-                             mode: .applications, selectedKey: Key("1", letter: false), screenSize: CGSize(width: 2560, height: 1080)))
-        let crowdedWindows = overflowMap().mapValues { candidate in
-            Candidate(id: candidate.id, groupID: candidate.groupID, displayName: candidate.displayName,
-                      title: "设计评审与窗口切换方案", target: .window(pid: candidate.target.pid, token: candidate.id))
+                             selectedKey: Key("1", letter: false), screenSize: CGSize(width: 2560, height: 1080)))
+        let longNames = overflowMap().mapValues { candidate in
+            Candidate(id: candidate.id, groupID: candidate.groupID, displayName: "很长的应用名称 Application Preview",
+                      target: candidate.target)
         }
-        urls.append(try save("13-windows-narrow-short", directory: directory, style: style, keyMap: crowdedWindows, icons: icons,
-                             mode: .windows, selectedKey: Key("1", letter: false), width: 760, height: 430))
-        urls.append(try save("14-windows-medium-short", directory: directory, style: style, keyMap: crowdedWindows, icons: icons,
-                             mode: .windows, selectedKey: Key("1", letter: false), width: 1040, height: 520))
+        urls.append(try save("13-applications-narrow-short", directory: directory, style: style, keyMap: longNames, icons: icons,
+                             selectedKey: Key("1", letter: false), width: 760, height: 430))
+        urls.append(try save("14-applications-medium-short", directory: directory, style: style, keyMap: longNames, icons: icons,
+                             selectedKey: Key("1", letter: false), width: 1040, height: 520))
         urls.append(try save("15-applications-large", directory: directory, style: style, keyMap: applications, icons: icons,
-                             mode: .applications, selectedKey: Key("S", letter: true), screenSize: CGSize(width: 2560, height: 1440)))
+                             selectedKey: Key("S", letter: true), screenSize: CGSize(width: 2560, height: 1440)))
         urls.append(try save("16-missing-icons", directory: directory, style: style, keyMap: applications, icons: [:],
-                             mode: .applications, selectedKey: Key("S", letter: true)))
+                             selectedKey: Key("S", letter: true)))
         urls.append(try save("17-drag-guide", directory: directory, style: style, keyMap: applications, icons: icons,
-                             mode: .applications, selectedKey: Key("S", letter: true), showsDragGuide: true))
+                             selectedKey: Key("S", letter: true), showsDragGuide: true))
         urls.append(try save("18-drag-guide-narrow-short", directory: directory, style: style, keyMap: applications, icons: icons,
-                             mode: .applications, selectedKey: Key("S", letter: true), width: 760, height: 430, showsDragGuide: true))
+                             selectedKey: Key("S", letter: true), width: 760, height: 430, showsDragGuide: true))
         urls.append(try save("19-drag-guide-overflow", directory: directory, style: style, keyMap: overflowMap(), icons: icons,
-                             mode: .applications, selectedKey: Key("1", letter: false), width: 1040, height: 520, showsDragGuide: true))
+                             selectedKey: Key("1", letter: false), width: 1040, height: 520, showsDragGuide: true))
         urls.append(try save("20-quit-controls", directory: directory, style: style, keyMap: applications, icons: icons,
-                             mode: .applications, selectedKey: Key("S", letter: true), previewQuitControls: true))
+                             selectedKey: Key("S", letter: true), previewQuitControls: true))
         urls.append(try save("21-quit-controls-overflow", directory: directory, style: style, keyMap: overflowMap(), icons: icons,
-                             mode: .applications, selectedKey: Key("1", letter: false), width: 1040, height: 520,
+                             selectedKey: Key("1", letter: false), width: 1040, height: 520,
                              previewQuitControls: true))
         return urls
     }
@@ -92,22 +89,6 @@ enum OverlayPreview {
             (Key(app.key, letter: true), Candidate(id: app.groupID, groupID: app.groupID, displayName: app.name,
                                                 target: .application(pid: index + 100), windowCount: 0))
         })
-    }
-
-    private static func windowMap() -> [Key: Candidate] {
-        var result = applicationMap()
-        let safari = examples.first { $0.key == "S" }!
-        let titles = ["AppSwitcher — 设计评审与窗口切换方案", "WWDC — Apple Developer", "API 文档与集成说明"]
-        for (index, key) in ["S", "D", "G"].enumerated() {
-            result[Key(key, letter: true)] = Candidate(id: "preview.safari.\(index)", groupID: safari.groupID,
-                displayName: "Safari", title: titles[index], target: .window(pid: 106, token: "preview.safari.\(index)"), windowCount: 3)
-        }
-        let notes = examples.first { $0.key == "N" }!
-        result[Key("N", letter: true)] = Candidate(id: "preview.notes.1", groupID: notes.groupID,
-            displayName: "Notes", title: "产品迭代计划 · 2026 秋季", target: .window(pid: 110, token: "preview.notes.1"), windowCount: 2)
-        result[Key("B", letter: true)] = Candidate(id: "preview.notes.2", groupID: notes.groupID,
-            displayName: "Notes", title: "周会记录", target: .window(pid: 110, token: "preview.notes.2"), windowCount: 2)
-        return result
     }
 
     private static func overflowMap() -> [Key: Candidate] {
@@ -143,16 +124,16 @@ enum OverlayPreview {
     }
 
     private static func save(_ name: String, directory: URL, style: OverlayStyle, keyMap: [Key: Candidate], icons: [String: NSImage],
-                             mode: OverlayMode, selectedKey: Key? = nil, message: String? = nil,
+                             selectedKey: Key? = nil, message: String? = nil,
                              width: CGFloat? = nil, isLoading: Bool = false, height: CGFloat? = nil,
                              screenSize: CGSize = CGSize(width: 1440, height: 860), showsDragGuide: Bool = false,
                              previewQuitControls: Bool = false) throws -> URL {
         let previewScreen = width.map { CGSize(width: $0 / OverlayTheme.panelWidthFraction, height: screenSize.height) } ?? screenSize
         let preferred = OverlayView.preferredSize(in: previewScreen, hasNumberRow: keyMap.keys.contains { !$0.isLetter })
         let size = CGSize(width: width ?? preferred.width, height: height ?? preferred.height)
-        let view = OverlayView(keyMap: keyMap, icons: icons, mode: mode, selectedKey: selectedKey,
+        let view = OverlayView(keyMap: keyMap, icons: icons, selectedKey: selectedKey,
                                isLoading: isLoading, message: message, onSelect: { _ in }, onActivate: { _ in },
-                               onToggleMode: {}, onCancel: {}, onSettings: {}, onQuit: { _ in },
+                               onCancel: {}, onSettings: {}, onQuit: { _ in },
                                style: style, onChangeStyle: { _ in }, onRemap: showsDragGuide ? { _, _, _ in false } : nil,
                                showsDragGuide: showsDragGuide, onChangeDragGuide: { _ in },
                                previewQuitControls: previewQuitControls)

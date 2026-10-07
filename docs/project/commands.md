@@ -1,5 +1,33 @@
 # 命令索引
 
+## 当前：0.6.1 本机输入修复版（2026-10-06，已安装）
+
+从 `~/Downloads/AppSwitcher-0.6.1-local-test-20261006.dmg` 实际安装并启动 `/Applications/AppSwitcher.app`，保留 ⌘E、F→J 关闭、键位与墨金皮肤。旧 0.6.0 制品移到废纸篓。启动命令：`open /Applications/AppSwitcher.app`；已安装程序的 `--verify-sequence-input` 33/33 通过。Release/local/arm64、本地自签名未公证。完整命令、检查、摘要及回退见[0.6.1 交付](../features/FEAT-001-app-switcher/local-input-fix-release-0.6.1.md)。下列为历史记录。
+
+## 2026-10-06 F 输入延迟诊断（最初源码验证）
+
+`swift build --product AppSwitcherApp` 后运行 `.build/debug/AppSwitcherApp --verify-sequence-input`；Release 对应 `swift build -c release --product AppSwitcherApp` 与 `.build/release/AppSwitcherApp --verify-sequence-input`。入口只执行真实 handler 的隔离事件及回放重入，不注册 tap、不申请权限、不向系统发送按键、不读写用户配置。证据与限制见[F 延迟诊断](../features/FEAT-001-app-switcher/f-key-delay-diagnosis-2026-10-06.md)。最初诊断时未安装；随后已交付上方 0.6.1。
+
+## 当前：0.6.0 本机材质版（2026-10-04，已安装）
+
+`/Applications/AppSwitcher.app` 为当前单实例安装，启动 `open /Applications/AppSwitcher.app`，保留 ⌘E 唤出。顶部曜黑/银瓷/墨金，面板内 ⌘1/2/3 切换。新包 `~/Downloads/AppSwitcher-0.6.0-local-test-20261004.dmg`，Release/local/arm64、自签名未公证。旧包已移入废纸篓。52 项外观、51 项合成交互、112 项核心规则及快捷键探针通过；安装后真实交互因 Mac 锁屏待复验。完整命令、摘要及回退见[0.6.0 交付](../features/FEAT-001-app-switcher/native-materials-release-0.6.0.md)。以下为历史记录。
+
+## 当前：0.5.5 本机测试版（2026-10-03，已安装）
+
+已从 `~/Downloads/AppSwitcher-0.5.5-local-test-20261003.dmg` 安装至 `/Applications/AppSwitcher.app` 并启动，Release/local/arm64、本地自签名、未公证。包含鼠标首击修复与应用级收敛；安装后真实 Esc / ⌘E 关闭与重新唤出、单实例、设置保持检查通过。启动：`open /Applications/AppSwitcher.app`。CoreTests 112/112、最终包交互 47/47；激活探针首轮 1/10 失败，单独复跑 10/10，不掩盖焦点稳定性风险。制品摘要、实际命令与回退见[0.5.5 本机交付](../features/FEAT-001-app-switcher/local-application-only-release-0.5.5.md)。以下为各轮历史记录，不代表当前安装身份。
+
+## 2026-10-03 应用级切换收敛（最初源码验证）
+
+日常覆盖层只保留应用级入口，删除模式按钮与 Tab 切模式；底层窗口探针仅作内部诊断。构建、CoreTests、外观与鼠标 / 键盘回归、合成预览和官网文案检查见[收敛记录](../features/FEAT-001-app-switcher/application-only-2026-10-03.md)。未覆盖现有安装、未新增安装包或发布官网；以下发布条目保留历史身份。
+
+## 2026-10-03 鼠标首次点击取消缺陷
+
+已在 0.5.3 真实安装版用 WorkBuddy 最小化、Spotify 关闭窗口复现。全局鼠标监听把面板内点击误判为取消；工作区已增加事件位置判断及 `--verify-overlay-drag` 红绿回归。临时诊断日志不保留在产品源码中，正式安装包尚未替换。实测、命令及边界见[首次点击诊断](../features/FEAT-001-app-switcher/mouse-first-click-diagnosis-2026-10-03.md)。
+
+## 0.5.4 Chrome 辅助条过滤候选（未安装）
+
+2026-10-02：修复无标题非主辅助条导致整应用回退的独立问题，CoreTests 112/112、最终候选 `--verify-window-switching` 通过。用户报告的两个全屏 Chrome 窗口位于不同桌面，此跨 Space 场景仍未解决；本机安装保持 0.5.3。候选、DMG、红绿回归及边界见[诊断记录](../features/FEAT-001-app-switcher/chrome-window-diagnosis-0.5.4.md)。
+
 ## 0.5.3 键盘面板调整（2026-10-02，当前本机版）
 
 当前安装 `/Applications/AppSwitcher.app`，0.5.3 Release/local；配置保持。`swift run -c release CoreTests` 112/112，最终候选的 `--verify-appearance` 与 `--verify-overlay-drag` 通过；三主题合成预览已生成并目视检查。真实面板观感与微信文章页切换待 owner 体验，详细制品、检查与回退见[0.5.3 交付](../features/FEAT-001-app-switcher/ui-keyboard-refinement-0.5.3.md)。以下 0.5.2 及更早记录为历史。

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 覆盖层的语义设计值。界面固定为深色，避免透明度影响键位与标题的可读性。
+/// Shared geometry and legacy semantic values; material colors live in OverlayPalette.
 enum OverlayTheme {
     static let background = Color(red: 0.075, green: 0.085, blue: 0.105)
     static let surface = Color(red: 0.13, green: 0.145, blue: 0.175)
@@ -13,14 +13,14 @@ enum OverlayTheme {
     static let border = Color.white.opacity(0.09)
     static let primary = Color(red: 0.40, green: 0.67, blue: 1.0)
     static let warning = Color(red: 1.0, green: 0.76, blue: 0.36)
-    static let panelRadius: CGFloat = 18
-    static let keyRadius: CGFloat = 9
-    static let panelPadding: CGFloat = 20
-    static let keyGap: CGFloat = 9
+    static let panelRadius: CGFloat = 22
+    static let keyRadius: CGFloat = 8
+    static let panelPadding: CGFloat = 24
+    static let keyGap: CGFloat = 12
     static let minimumKeyHeight: CGFloat = 58
-    static let maximumKeyAspectRatio: CGFloat = 1.07
-    static let maximumPanelWidth: CGFloat = 1680
-    static let panelChromeHeight: CGFloat = 168
+    static let maximumKeyAspectRatio: CGFloat = 1.27
+    static let maximumPanelWidth: CGFloat = 1232
+    static let panelChromeHeight: CGFloat = 176
     static let panelWidthFraction: CGFloat = 0.92
     static let panelHeightFraction: CGFloat = 0.82
     static let screenInset: CGFloat = 16

@@ -1,0 +1,99 @@
+{
+  "date": "2026-10-03",
+  "revision": "panel-v2",
+  "checks": [
+    {
+      "check": "opaque-panel-without-wallpaper",
+      "pass": true,
+      "actual": {
+        "blur": "none",
+        "images": true,
+        "letter": "rgb(21, 26, 29)",
+        "name": "rgb(21, 26, 29)",
+        "page": 1440,
+        "rect": {
+          "bottom": 803.5970458984375,
+          "height": 610.8876953125,
+          "left": 104.11322021484376,
+          "right": 1335.8866577148438,
+          "top": 192.7093505859375,
+          "width": 1231.7734375,
+          "x": 104.11322021484376,
+          "y": 192.7093505859375
+        },
+        "stageImage": "none",
+        "viewport": 1440
+      }
+    },
+    {
+      "check": "old-material-comparison-foreground",
+      "pass": true
+    },
+    {
+      "check": "pointer-drag-to-empty",
+      "pass": true
+    },
+    {
+      "check": "single-mouse-click",
+      "pass": true
+    },
+    {
+      "check": "letter-and-reopen",
+      "pass": true
+    },
+    {
+      "check": "settings-keyboard-focus",
+      "pass": true
+    },
+    {
+      "check": "reduced-motion-control",
+      "pass": true
+    },
+    {
+      "check": "38-key-physical-layout",
+      "pass": true,
+      "actual": [
+        "1234567890-+",
+        "QWERTYUIOP",
+        "ASDFGHJKL",
+        "ZXCVBNM"
+      ]
+    },
+    {
+      "check": "empty-recovery",
+      "pass": true
+    },
+    {
+      "check": "failure-feedback",
+      "pass": true
+    },
+    {
+      "check": "mobile-long-name-and-arrows",
+      "pass": true,
+      "actual": {
+        "labelHeight": 30,
+        "localKeyboard": 880,
+        "page": 390,
+        "selected": "G",
+        "width": 390
+      }
+    },
+    {
+      "check": "console",
+      "pass": true,
+      "actual": []
+    }
+  ],
+  "contrastArtifact": "panel-v2-contrast.json",
+  "static": {
+    "javascriptSyntax": "pass",
+    "framework": "143 Markdown, 0 errors, 0 warnings",
+    "gitDiffCheck": "pass",
+    "impeccable": {
+      "exitCode": 2,
+      "findings": "2 contrast findings use border-box color as the text backdrop; DOM/CSS and raster spots verify the opaque padding-box and contrasting selected foreground",
+      "advisory": "thin border with wide shadow retained for the explicitly requested material"
+    }
+  },
+  "scope": "Standalone UI prototype only; no installed app, Swift, version or system configuration changes"
+}

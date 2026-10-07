@@ -31,15 +31,10 @@ enum OverlayDragProbe {
             var activations: [Key] = []
             var quitRequests: [Key] = []
             var settings = 0
-            var toggles = 0
             panel.onKey = { activations.append($0) }
             panel.onQuit = { quitRequests.append($0) }
             panel.onSettings = { settings += 1 }
             panel.onCancel = { _ in panel.hide(restorePrevious: false) }
-            panel.onToggleMode = {
-                toggles += 1
-                panel.update(keyMap: map, mode: toggles % 2 == 0 ? .applications : .windows)
-            }
             guard await until({ NSRunningApplication.current.isFinishedLaunching }) else {
                 throw Failure(message: "synthetic probe app did not finish launching")
             }
@@ -56,25 +51,51 @@ enum OverlayDragProbe {
             guard await until({ window.isKeyWindow && NSApp.isActive }) else {
                 throw Failure(message: "synthetic panel did not become active")
             }
+            guard let content = window.contentView else { throw Failure(message: "panel content missing") }
+            try require(accessibilityFrame(label: "外观：\(OverlayStyle.graphite.title)", in: content) != nil,
+                        "toolbar is accessible by semantic labels")
+            try require(accessibilityFrame(label: "切换应用模式", in: content) == nil
+                        && accessibilityFrame(label: "切换窗口模式", in: content) == nil,
+                        "application-only toolbar has no mode controls")
+            // Replay the observed global echo between the real button's mouse-down/up.
+            let inside = CGPoint(x: window.frame.minX + 52, y: window.frame.maxY - 130)
+            postMouse(.mouseMoved, at: inside)
+            await settle()
+            postMouse(.leftMouseDown, at: inside)
+            await settle()
+            panel.handleGlobalMouseDown(globalMouseDown(at: inside))
+            postMouse(.leftMouseUp, at: inside)
+            await settle()
+            try require(activations == [q], "global echo of an inside click preserves exactly one button activation")
+            activations.removeAll()
+            panel.handleGlobalMouseDown(globalMouseDown(at: inside, type: .rightMouseDown))
+            try require(panel.isVisible && activations.isEmpty, "inside right-click observation does not cancel or activate")
+
+            let outside = CGPoint(x: window.frame.minX - 8, y: window.frame.midY)
+            panel.handleGlobalMouseDown(globalMouseDown(at: outside))
+            try require(!panel.isVisible && activations.isEmpty, "outside global click dismisses without activating")
+            panel.show(keyMap: map)
+            await settle()
+            try require(window.isKeyWindow && NSApp.isActive, "panel can reopen after outside cancellation")
             let start = window.frame
             try await drag(window, from: CGPoint(x: start.midX, y: start.maxY - 12),
                            to: CGPoint(x: start.midX + 24, y: start.maxY - 36))
             try require(abs(window.frame.minX - start.minX) > 8 || abs(window.frame.minY - start.minY) > 8,
                         "background mouse drag moves the native panel")
             let moved = window.frame
-            panel.update(keyMap: [:], mode: .windows, isLoading: true)
+            panel.update(keyMap: [:], isLoading: true)
             await settle()
-            panel.update(keyMap: map, mode: .windows)
+            panel.update(keyMap: map)
             await settle()
-            try require(window.frame == moved, "loading and mode updates preserve the dragged frame")
+            try require(window.frame == moved, "loading and content updates preserve the dragged frame")
 
             let beforeTitle = window.frame
             try await drag(window, from: CGPoint(x: beforeTitle.minX + 140, y: beforeTitle.maxY - 42),
                            to: CGPoint(x: beforeTitle.minX + 116, y: beforeTitle.maxY - 22))
             try require(window.frame != beforeTitle, "title text also allows dragging")
             let beforeEmptyKey = window.frame
-            let keyWidth = (beforeEmptyKey.width - 40 - 9 * OverlayTheme.keyGap) / 10
-            let emptyKey = CGPoint(x: beforeEmptyKey.minX + 20 + 2.5 * keyWidth + 2 * OverlayTheme.keyGap,
+            let keyWidth = (beforeEmptyKey.width - OverlayTheme.panelPadding * 2 - 9 * OverlayTheme.keyGap) / 10
+            let emptyKey = CGPoint(x: beforeEmptyKey.minX + OverlayTheme.panelPadding + 2.5 * keyWidth + 2 * OverlayTheme.keyGap,
                                    y: beforeEmptyKey.maxY - 130)
             try await drag(window, from: emptyKey, to: CGPoint(x: emptyKey.x + 18, y: emptyKey.y - 18))
             try require(window.frame != beforeEmptyKey, "empty keycap allows dragging")
@@ -84,10 +105,10 @@ enum OverlayDragProbe {
             try require(window.frame != beforeFooter, "footer background allows dragging")
             try require(activations.isEmpty, "dragging never activates a candidate")
 
-            panel.update(keyMap: map, mode: .applications)
+            panel.update(keyMap: map)
             await settle()
-            let quitKeyWidth = (window.frame.width - 40 - 9 * OverlayTheme.keyGap) / 10
-            let quitPoint = CGPoint(x: window.frame.minX + 20 + quitKeyWidth - 22,
+            let quitKeyWidth = (window.frame.width - OverlayTheme.panelPadding * 2 - 9 * OverlayTheme.keyGap) / 10
+            let quitPoint = CGPoint(x: window.frame.minX + OverlayTheme.panelPadding + quitKeyWidth - 22,
                                     y: window.frame.maxY - 96)
             postMouse(.mouseMoved, at: quitPoint)
             await settle()
@@ -102,16 +123,15 @@ enum OverlayDragProbe {
             try await key(36, window: window)
             try require(activations == [q, w], "arrow selection and Enter remain usable after dragging")
             let frameBeforeTab = window.frame
+            let activationsBeforeTab = activations
             try await key(48, window: window)
-            try require(toggles == 1 && window.frame == frameBeforeTab, "Tab switches mode without recentering")
-            let quitCountInWindowMode = quitRequests.count
-            postMouse(.mouseMoved, at: quitPoint)
-            await settle()
-            try await click(window, at: quitPoint)
-            try require(quitRequests.count == quitCountInWindowMode,
-                        "window mode never sends an application quit request")
-            try await click(window, at: CGPoint(x: window.frame.maxX - 225, y: window.frame.maxY - 41))
-            try require(toggles == 2, "mode button remains clickable")
+            try await key(48, window: window, modifiers: .maskShift)
+            try require(panel.keyMap == map && window.frame == frameBeforeTab && activations == activationsBeforeTab,
+                        "Tab and Shift-Tab keep the application snapshot without switching or activating")
+            try await key(36, window: window)
+            try require(activations == activationsBeforeTab + [w], "Tab preserves the selected application for Enter")
+            try await key(12, window: window)
+            try require(activations == activationsBeforeTab + [w, q], "direct Q key still activates its application after Tab")
             try await click(window, at: CGPoint(x: window.frame.maxX - 73, y: window.frame.maxY - 41))
             try require(settings == 1, "settings button remains clickable")
             try await key(43, window: window, modifiers: .maskCommand)
@@ -120,6 +140,8 @@ enum OverlayDragProbe {
             await settle()
 
             let beforeThemes = window.frame
+            let keyFramesBeforeThemes = [q, w].map { accessibilityFrame(label: "\($0.label)，合成测试 \($0.label)，应用入口", in: content) }
+            try require(keyFramesBeforeThemes.allSatisfy { $0 != nil }, "material comparison has accessible key frames")
             let previousActivations = activations
             for style in OverlayStyle.allCases {
                 panel.changeStyle(style)
@@ -128,6 +150,8 @@ enum OverlayDragProbe {
                     throw Failure(message: "\(style.rawValue) changed style, mapping or frame (style=\(panel.style.rawValue), map=\(panel.keyMap == map), frame=\(window.frame), expected=\(beforeThemes))")
                 }
                 print("PASS overlay-drag: \(style.rawValue) preserves mapping and frame")
+                let keyFramesAfter = [q, w].map { accessibilityFrame(label: "\($0.label)，合成测试 \($0.label)，应用入口", in: content) }
+                try require(keyFramesAfter == keyFramesBeforeThemes, "\(style.title) preserves actual key positions and hit areas")
                 try await key(36, window: window)
                 try require(activations.last == w, "\(style.rawValue) preserves selected target for Enter")
                 try require(OverlayAppearanceStore(url: appearance.url).style == style, "\(style.rawValue) survives preference reload")
@@ -137,12 +161,15 @@ enum OverlayDragProbe {
             try await key(19, window: window, modifiers: .maskCommand)
             try require(panel.style == .porcelain, "Command-2 switches to porcelain in the overlay")
             try await key(20, window: window, modifiers: .maskCommand)
-            try require(panel.style == .smoke, "Command-3 switches to smoke in the overlay")
+            try require(panel.style == .noirGold, "Command-3 switches to noir gold in the overlay")
             try await key(18, window: window, modifiers: .maskCommand)
             try require(panel.style == .graphite, "Command-1 switches back to graphite")
-            // Theme strip sits immediately left of the unchanged mode controls.
-            try await click(window, at: CGPoint(x: window.frame.maxX - 320, y: window.frame.maxY - 41))
-            try require(panel.style == .smoke && window.frame == beforeThemes, "theme button click changes style without dragging")
+            guard let content = window.contentView,
+                  let themeFrame = accessibilityFrame(label: "外观：\(OverlayStyle.noirGold.title)", in: content) else {
+                throw Failure(message: "noir gold theme button missing from accessibility tree")
+            }
+            try await click(window, at: CGPoint(x: themeFrame.midX, y: themeFrame.midY))
+            try require(panel.style == .noirGold && window.frame == beforeThemes, "theme button click changes style without dragging")
             panel.changeStyle(.graphite)
 
             let screens = NSScreen.screens.sorted { $0.visibleFrame.width > $1.visibleFrame.width }
@@ -159,7 +186,7 @@ enum OverlayDragProbe {
                 try require(window.frame.width <= OverlayView.preferredSize(in: small.visibleFrame.size).width + 1,
                             "cross-display drop shrinks an oversized panel")
                 let crossFrame = window.frame
-                panel.update(keyMap: map, mode: .windows)
+                panel.update(keyMap: map)
                 await settle()
                 try require(window.frame == crossFrame, "content update stays on the destination display")
                 let returnDrop = CGPoint(x: large.visibleFrame.midX, y: large.visibleFrame.maxY - 100)
@@ -208,6 +235,23 @@ enum OverlayDragProbe {
         print("PASS overlay-drag: \(message)")
     }
 
+    private static func accessibilityFrame(label: String, in element: Any, depth: Int = 0) -> CGRect? {
+        // SwiftUI's accessibility objects expose these selectors without adopting the full protocol.
+        guard depth < 30, let accessible = element as? NSObject else { return nil }
+        let labelSelector = NSSelectorFromString("accessibilityLabel")
+        let childrenSelector = NSSelectorFromString("accessibilityChildren")
+        if accessible.responds(to: labelSelector), accessible.value(forKey: "accessibilityLabel") as? String == label,
+           accessible.responds(to: NSSelectorFromString("accessibilityFrame")) {
+            return (accessible.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue
+        }
+        guard accessible.responds(to: childrenSelector),
+              let children = accessible.value(forKey: "accessibilityChildren") as? [Any] else { return nil }
+        for child in children {
+            if let frame = accessibilityFrame(label: label, in: child, depth: depth + 1) { return frame }
+        }
+        return nil
+    }
+
     private static func settle() async { try? await Task.sleep(for: .milliseconds(250)) }
 
     private static func until(_ predicate: () -> Bool) async -> Bool {
@@ -252,6 +296,12 @@ enum OverlayDragProbe {
         let quartz = CGPoint(x: point.x, y: main.frame.maxY - point.y)
         let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: quartz, mouseButton: .left)
         event?.post(tap: .cghidEventTap)
+    }
+
+    private static func globalMouseDown(at point: CGPoint, type: NSEvent.EventType = .leftMouseDown) -> NSEvent {
+        NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                           timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0,
+                           context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
     }
 
     private static func key(_ code: CGKeyCode, window: NSWindow, modifiers: CGEventFlags = []) async throws {

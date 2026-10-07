@@ -1,0 +1,66 @@
+/* Keep one continuous textile beneath a legible, nearly opaque keyboard. */
+body[data-material='tide'] {
+  --primary: #263a33;
+  --secondary: #4a6257;
+  --accent: #547363;
+  --selection-text: #1f352c;
+  --base: #dfe6e0;
+  --edge: #a4b3a8;
+  --refined-face: #f2f5f0eb;
+  --refined-hover: #f9faf7f0;
+  --refined-selected: #fffdf5f5;
+  --refined-rim: #ffffffc0;
+  --refined-side: #8c9d9055;
+  --refined-well: #cad5ca80;
+  --refined-well-line: #53695928;
+  --refined-empty-text: #566c5c;
+}
+body[data-tone='dark'][data-material='tide'] {
+  --primary: #f2f4ef;
+  --secondary: #c4d0c7;
+  --accent: #d6bf83;
+  --selection-text: #fffdf5;
+  --base: #25342e;
+  --edge: #152019;
+  --refined-face: #46564beb;
+  --refined-hover: #526256f2;
+  --refined-selected: #56665bf5;
+  --refined-rim: #d4dfcf40;
+  --refined-side: #10201980;
+  --refined-well: #15291e60;
+  --refined-well-line: #9db09e25;
+  --refined-empty-text: #95a89b;
+}
+body[data-material='tide'] #panel { background: var(--base); padding: 0 28px; }
+body[data-material='tide'] #panel::before {
+  opacity: .2;
+  filter: grayscale(1) blur(.65px);
+  mix-blend-mode: luminosity;
+  background-size: 132% 110%;
+  background-position: 55% 45%;
+}
+body[data-tone='dark'][data-material='tide'] #panel::before { opacity: .17; filter: grayscale(1) blur(.65px); mix-blend-mode: luminosity; }
+#panel .panel-header { min-height: 80px; }
+#panel .keyboard { --gap: 14px; padding: 5px 3px 14px; }
+#panel .key { height: 132px; background: var(--refined-side); box-shadow: 0 4px 6px -3px #00000055; }
+#panel .key-face { inset: 0 0 4px; padding: 26px 7px 10px; gap: 6px; background: var(--refined-face); box-shadow: inset 0 1px 1px var(--refined-rim), inset 0 -1px 1px #00000018; }
+#panel .key-face::after { box-shadow: inset 0 0 0 1px var(--refined-rim); opacity: .55; }
+#panel .key:not(.empty):hover .key-face { background: var(--refined-hover); }
+#panel .key.selected .key-face { background: var(--refined-selected); box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 1px 1px var(--refined-rim); }
+body[data-material='tide'] #panel .key.empty { background: var(--refined-well); box-shadow: inset 0 0 0 1px var(--refined-well-line); }
+body[data-material='tide'] #panel .key-letter { font-size: 12px; color: var(--secondary); text-shadow: none; }
+body[data-material='tide'] #panel .key.empty .key-letter { color: var(--refined-empty-text); }
+body[data-material='tide'] #panel .key.selected .key-letter { color: var(--accent); }
+#panel .app-icon { width: 54px; height: 54px; flex-basis: 54px; }
+body[data-material='tide'] #panel .app-name { font-size: 12px; line-height: 16px; height: 32px; text-shadow: none; }
+#panel .key.selected::after { bottom: 9px; }
+#panel .key.drop-ready { outline: 2px dashed var(--accent); }
+#panel .panel-footer { min-height: 54px; }
+.material-options { display: flex; align-items: center; gap: 8px; background: transparent; font-size: 12px; padding: 0; }
+#material-dialog { width: 420px; }
+.material-samples { grid-template-columns: minmax(0, 280px); justify-content: center; }
+@media (max-width: 700px) {
+  .review-controls { grid-template-columns: auto minmax(0, 1fr) 34px 34px; }
+  .material-options { display: none; }
+  body[data-material='tide'] #panel { padding: 0 14px; }
+}

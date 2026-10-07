@@ -136,7 +136,7 @@ public final class RunningAppsProvider {
         }
         if Task.isCancelled { return .failure("切换已取消。") }
         if activateExistingWindows {
-            return .failure("未能显示这个应用的现有窗口。请尝试窗口模式，或先在原应用中打开窗口。")
+            return .failure("未能显示这个应用的现有窗口。请先在原应用中打开窗口后重试。")
         }
         return candidate.isWindow
             ? .failure("未能确认目标窗口已获得焦点。请重试，或切到应用模式。")
@@ -191,7 +191,7 @@ public final class RunningAppsProvider {
             return executable == targetExecutable
         }
         guard instances.count == 1, instances[0].processIdentifier == app.processIdentifier else {
-            return .failure("这个应用有多个运行实例，无法确认要恢复哪一个。请直接选择目标窗口。")
+            return .failure("这个应用有多个运行实例，无法确认要恢复哪一个。请在原应用中操作所需实例。")
         }
         guard !Task.isCancelled else { return .failure("切换已取消。") }
         let expectedPID = app.processIdentifier

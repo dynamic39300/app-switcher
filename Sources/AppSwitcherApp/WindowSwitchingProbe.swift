@@ -36,6 +36,12 @@ enum WindowSwitchingProbe {
         NSApp.setActivationPolicy(.regular)
         let first = makeWindow(title: "AppSwitcher Probe Alpha", x: 180)
         let second = makeWindow(title: "AppSwitcher Probe Beta", x: 620)
+        let auxiliary = ProbeAuxiliaryWindow(
+            contentRect: NSRect(x: 180, y: 510, width: 840, height: 33),
+            styleMask: .borderless, backing: .buffered, defer: false
+        )
+        auxiliary.isReleasedWhenClosed = false
+        auxiliary.orderFront(nil)
         let child = Process()
         let requests = Pipe()
         let responses = Pipe()
@@ -49,6 +55,7 @@ enum WindowSwitchingProbe {
             try? requests.fileHandleForReading.close()
             first.close()
             second.close()
+            auxiliary.close()
             NSApp.setActivationPolicy(previousPolicy)
         }
         do {
@@ -64,7 +71,7 @@ enum WindowSwitchingProbe {
             while let line = await reader.readLine() {
                 if line.hasPrefix("@FIXTURE ") {
                     let command = String(line.dropFirst("@FIXTURE ".count))
-                    let result = await fixtureCommand(command, first: first, second: second)
+                    let result = await fixtureCommand(command, first: first, second: second, auxiliary: auxiliary)
                     try responses.fileHandleForWriting.write(contentsOf: Data((result ? "OK\n" : "FAIL\n").utf8))
                 } else {
                     print(line)
@@ -108,7 +115,12 @@ enum WindowSwitchingProbe {
             }
             try require(await request("ready", reader: reader), "初始焦点落在第二个合成窗口")
             var candidates = await provider.windowCandidates(for: [descriptor], usage: [:])
-            try require(candidates.count == 2 && candidates.allSatisfy(\.isWindow), "独立AX对象与唯一标题可展开")
+            try require(candidates.count == 2 && candidates.allSatisfy(\.isWindow), "空白非主辅助条不阻止两个真实窗口展开")
+            try require(await request("named-auxiliary", reader: reader), "构造有标题的未知类型窗口")
+            candidates = await provider.windowCandidates(for: [descriptor], usage: [:])
+            try require(isApplicationFallback(candidates), "有标题的未知类型窗口仍保守回退")
+            try require(await request("blank-auxiliary", reader: reader), "恢复空白非主辅助条")
+            candidates = await provider.windowCandidates(for: [descriptor], usage: [:])
             let initialTarget = try target(in: candidates, title: "AppSwitcher Probe Alpha")
             NSApp.setActivationPolicy(.regular)
             foregroundWindow.makeKeyAndOrderFront(nil)
@@ -179,7 +191,7 @@ enum WindowSwitchingProbe {
         return exitCode
     }
 
-    private static func fixtureCommand(_ command: String, first: NSWindow, second: NSWindow) async -> Bool {
+    private static func fixtureCommand(_ command: String, first: NSWindow, second: NSWindow, auxiliary: NSWindow) async -> Bool {
         switch command {
         case "ready":
             first.makeKeyAndOrderFront(nil)
@@ -190,6 +202,8 @@ enum WindowSwitchingProbe {
                 guard ContinuousClock.now < deadline else { return false }
                 try? await Task.sleep(for: .milliseconds(30))
             }
+        case "named-auxiliary": auxiliary.title = "AppSwitcher Probe Unknown"
+        case "blank-auxiliary": auxiliary.title = ""
         case "rename-alpha":
             first.title = "AppSwitcher Probe Alpha Renamed"
             second.makeKeyAndOrderFront(nil)
@@ -267,6 +281,17 @@ enum WindowSwitchingProbe {
     }
 
     private static func settle() async throws { try await Task.sleep(for: .milliseconds(200)) }
+}
+
+@MainActor
+private final class ProbeAuxiliaryWindow: NSWindow {
+    override var canBecomeMain: Bool { false }
+    override var canBecomeKey: Bool { false }
+    override func accessibilitySubrole() -> NSAccessibility.Subrole? { .unknown }
+    override func isAccessibilitySelectorAllowed(_ selector: Selector) -> Bool {
+        if selector == #selector(setAccessibilityMain(_:)) { return false }
+        return super.isAccessibilitySelectorAllowed(selector)
+    }
 }
 
 /// 只供合成验证使用的有界管道读取；不能阻塞 AppKit 主线程。

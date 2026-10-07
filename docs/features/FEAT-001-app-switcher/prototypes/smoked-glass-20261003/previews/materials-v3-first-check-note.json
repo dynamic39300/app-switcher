@@ -1,0 +1,11 @@
+{
+  "initialAssertion": "scrollWidth must equal innerWidth=390",
+  "observed": {
+    "client": 375,
+    "scroll": 375,
+    "selected": "G",
+    "width": 390
+  },
+  "classification": "Test assertion too strict: vertical scrollbar reserves 15px; correct horizontal-overflow check uses clientWidth",
+  "appCodeChanged": false
+}

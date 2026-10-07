@@ -7,7 +7,6 @@ import AppSwitcherKit
 final class KeyRemappingPreview {
     private let store: KeyMappingStore
     private let panel: OverlayPanel
-    private var mode: OverlayMode = .applications
     private let candidates = [
         Candidate(id: "fixture.safari", groupID: "fixture.safari", displayName: "Safari"),
         Candidate(id: "fixture.mail", groupID: "fixture.mail", displayName: "Mail"),
@@ -25,11 +24,11 @@ final class KeyRemappingPreview {
         panel = OverlayPanel(appearance: OverlayAppearanceStore(url: directory.appendingPathComponent("appearance.json")),
                              mappingStore: store, iconOverrides: paths.mapValues { NSWorkspace.shared.icon(forFile: $0) })
         panel.onRemap = { [weak self] source, destination, id in
-            guard let self, mode == .applications, panel.keyMap[source]?.id == id,
+            guard let self, panel.keyMap[source]?.id == id,
                   let change = KeyRemapping.moving(from: source, to: destination, in: panel.keyMap,
                                                    candidates: candidates, preferences: store.preferences) else { return false }
-            guard store.save(change.preferences) else { panel.update(keyMap: panel.keyMap, mode: mode); return false }
-            panel.update(keyMap: change.map, mode: mode, message: "已保存 \(source.label) → \(destination.label)", isSuccess: true)
+            guard store.save(change.preferences) else { panel.update(keyMap: panel.keyMap); return false }
+            panel.update(keyMap: change.map, message: "已保存 \(source.label) → \(destination.label)", isSuccess: true)
             print("REMAP \(source.label) -> \(destination.label)")
             return true
         }
@@ -38,7 +37,7 @@ final class KeyRemappingPreview {
             var next = store.preferences
             if let group { next.bindings.removeValue(forKey: group) } else { next.bindings = [:] }
             guard store.save(next) else { return }
-            panel.update(keyMap: mapping(), mode: mode)
+            panel.update(keyMap: mapping())
             print("RESET")
         }
         panel.onKey = { [weak self] key in
@@ -49,11 +48,6 @@ final class KeyRemappingPreview {
             // Automation may dismiss transient panels while observing. End this fixture via its process.
             if explicit { print("CANCEL requested; fixture retained") }
         }
-        panel.onToggleMode = { [weak self] in
-            guard let self else { return }
-            mode = mode == .applications ? .windows : .applications
-            panel.update(keyMap: mapping(), mode: mode)
-        }
     }
 
     func show() {
@@ -62,6 +56,6 @@ final class KeyRemappingPreview {
     }
 
     private func mapping() -> [Key: Candidate] {
-        KeyAssigner.assign(AppRanker.rank(candidates), preferredKeys: mode == .applications ? store.preferences.preferredKeys : [:])
+        KeyAssigner.assign(AppRanker.rank(candidates), preferredKeys: store.preferences.preferredKeys)
     }
 }

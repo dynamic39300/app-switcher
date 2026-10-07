@@ -1,0 +1,884 @@
+{
+  "browser": "154.0.8037.95",
+  "palette": [
+    {
+      "variant": "A",
+      "pairs": [
+        {
+          "pair": "text/panel",
+          "ratio": 12.932679582688506,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/panel",
+          "ratio": 5.5632412109226514,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/surface",
+          "ratio": 14.67911847763172,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/surface",
+          "ratio": 6.314505538673555,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/hover",
+          "ratio": 12.44281739797067,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/hover",
+          "ratio": 5.352517557230434,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/selected",
+          "ratio": 11.877104633282865,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/selected",
+          "ratio": 5.109165315652519,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/empty",
+          "ratio": 12.111095909372013,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/empty",
+          "ratio": 5.209821169825078,
+          "minimum": 4.5
+        },
+        {
+          "pair": "accent/panel",
+          "ratio": 5.417953993639821,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/selected",
+          "ratio": 4.975736549362157,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/base",
+          "ratio": 4.176591986294579,
+          "minimum": 3
+        },
+        {
+          "pair": "warning/error-bg",
+          "ratio": 6.567970373440603,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "pairs": [
+        {
+          "pair": "text/panel",
+          "ratio": 10.379638766963595,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/panel",
+          "ratio": 5.783363130639931,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/surface",
+          "ratio": 11.552408440429348,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/surface",
+          "ratio": 6.4368110051307115,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/hover",
+          "ratio": 9.975164775923425,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/hover",
+          "ratio": 5.557996909367396,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/selected",
+          "ratio": 9.066458245229397,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/selected",
+          "ratio": 5.05168065268663,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/empty",
+          "ratio": 9.681073957336576,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/empty",
+          "ratio": 5.394134366993732,
+          "minimum": 4.5
+        },
+        {
+          "pair": "accent/panel",
+          "ratio": 5.856638071894317,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/selected",
+          "ratio": 5.115685211055174,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/base",
+          "ratio": 4.3215453730747475,
+          "minimum": 3
+        },
+        {
+          "pair": "warning/error-bg",
+          "ratio": 6.708545305206861,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "variant": "C",
+      "pairs": [
+        {
+          "pair": "text/panel",
+          "ratio": 16.890665349982566,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/panel",
+          "ratio": 9.407460067453489,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/surface",
+          "ratio": 13.943149471694992,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/surface",
+          "ratio": 7.765805499760329,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/hover",
+          "ratio": 11.161137464162033,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/hover",
+          "ratio": 6.216330311793892,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/selected",
+          "ratio": 11.353863831412259,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/selected",
+          "ratio": 6.323671589729622,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/empty",
+          "ratio": 15.696297872829591,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/empty",
+          "ratio": 8.742242675813355,
+          "minimum": 4.5
+        },
+        {
+          "pair": "accent/panel",
+          "ratio": 12.071936862298179,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/selected",
+          "ratio": 8.114726357779691,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/base",
+          "ratio": 12.864511653886483,
+          "minimum": 3
+        },
+        {
+          "pair": "warning/error-bg",
+          "ratio": 8.954292003353142,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "variant": "D",
+      "pairs": [
+        {
+          "pair": "text/panel",
+          "ratio": 13.693612962487387,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/panel",
+          "ratio": 8.251342148860099,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/surface",
+          "ratio": 10.47728714159506,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/surface",
+          "ratio": 6.3132849770167345,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/hover",
+          "ratio": 7.9494567416492075,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/hover",
+          "ratio": 4.790093575201745,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/selected",
+          "ratio": 8.16097528152332,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/selected",
+          "ratio": 4.917548020431777,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/empty",
+          "ratio": 12.40072923646945,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/empty",
+          "ratio": 7.472290921744847,
+          "minimum": 4.5
+        },
+        {
+          "pair": "accent/panel",
+          "ratio": 9.610014392870852,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/selected",
+          "ratio": 5.727275199769953,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/base",
+          "ratio": 10.377368272740382,
+          "minimum": 3
+        },
+        {
+          "pair": "warning/error-bg",
+          "ratio": 8.642055131720307,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "variant": "E",
+      "pairs": [
+        {
+          "pair": "text/panel",
+          "ratio": 11.185520073202627,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/panel",
+          "ratio": 5.98894432165658,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/surface",
+          "ratio": 12.604265652041672,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/surface",
+          "ratio": 6.748568212424019,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/hover",
+          "ratio": 10.37613287341154,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/hover",
+          "ratio": 5.555582721794693,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/selected",
+          "ratio": 9.454895527670677,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/selected",
+          "ratio": 5.062334385144663,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/empty",
+          "ratio": 10.249715022907276,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/empty",
+          "ratio": 5.4878961535369175,
+          "minimum": 4.5
+        },
+        {
+          "pair": "accent/panel",
+          "ratio": 5.74483971166207,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/selected",
+          "ratio": 4.8559976596087475,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/base",
+          "ratio": 4.239435303800182,
+          "minimum": 3
+        },
+        {
+          "pair": "warning/error-bg",
+          "ratio": 6.773483413554144,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "variant": "current",
+      "pairs": [
+        {
+          "pair": "text/panel",
+          "ratio": 12.778663667121304,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/panel",
+          "ratio": 7.813286050456556,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/surface",
+          "ratio": 10.46254906936803,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/surface",
+          "ratio": 6.397139076931811,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/hover",
+          "ratio": 8.758202888853056,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/hover",
+          "ratio": 5.355046994046088,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/selected",
+          "ratio": 8.258579666446083,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/selected",
+          "ratio": 5.049561283191945,
+          "minimum": 4.5
+        },
+        {
+          "pair": "text/empty",
+          "ratio": 11.930004635312207,
+          "minimum": 4.5
+        },
+        {
+          "pair": "secondary/empty",
+          "ratio": 7.294388617394862,
+          "minimum": 4.5
+        },
+        {
+          "pair": "accent/panel",
+          "ratio": 8.305309663649204,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/selected",
+          "ratio": 5.367545722971752,
+          "minimum": 3
+        },
+        {
+          "pair": "accent/base",
+          "ratio": 10.231130403347093,
+          "minimum": 3
+        },
+        {
+          "pair": "warning/error-bg",
+          "ratio": 7.549068274286021,
+          "minimum": 4.5
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "variant": "A",
+      "width": 390,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "A",
+      "width": 900,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "A",
+      "width": 1920,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "B",
+      "width": 390,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "B",
+      "width": 900,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "B",
+      "width": 1920,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "C",
+      "width": 390,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "C",
+      "width": 900,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "C",
+      "width": 1920,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "D",
+      "width": 390,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "D",
+      "width": 900,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "D",
+      "width": 1920,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "E",
+      "width": 390,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "E",
+      "width": 900,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    },
+    {
+      "variant": "E",
+      "width": 1920,
+      "overflow": false,
+      "controls": [
+        {
+          "selector": ".panel-brand",
+          "contained": true
+        },
+        {
+          "selector": ".panel-actions",
+          "contained": true
+        },
+        {
+          "selector": ".baseline-toggle",
+          "contained": true
+        },
+        {
+          "selector": ".preview-options",
+          "contained": true
+        },
+        {
+          "selector": ".cycle-bar",
+          "contained": true
+        }
+      ],
+      "brokenImages": 0
+    }
+  ],
+  "interaction": [
+    "mouse hover, pressed travel and release feedback",
+    "mapped letter, variant cycle, URL reload",
+    "baseline, read-only dialog, close/reopen, local drag and reset",
+    "all five palettes: 38 keys, long names, empty and failure",
+    "reduced motion and focused Space activation"
+  ]
+}

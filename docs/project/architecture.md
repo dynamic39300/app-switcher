@@ -4,8 +4,8 @@
 
 ## 输入约束
 
-- 用户任务：唤出键盘面板 → 选择 App；需要具体窗口时按 Tab 切换窗口模式。
-- 业务不变量：候选是 `.regular` 且非自身的运行进程；App 默认一进程一键；窗口展开必须同时满足可控制和可辨认条件。
+- 用户任务：唤出键盘面板 → 选择 App。2026-10-03 收敛为应用级切换，不再提供模式选择或 Tab 窗口入口。
+- 业务不变量：候选是 `.regular` 且非自身的运行进程；一进程一键；具体窗口由系统 / App 决定。下文窗口能力与控制仅保留为内部诊断，不再连接用户覆盖层，见[收敛记录](../features/FEAT-001-app-switcher/application-only-2026-10-03.md)。
 - 范围：macOS 15+、Apple Silicon；单机单用户、最多 38 个映射目标；无账号、无网络。
 - 延迟：App 覆盖层显示目标 ≤ 150ms，尚未完成本轮实测；跨进程 AX 查询异步执行并限制超时，不阻塞初次 App 面板。
 - 隐私：统计持久化 app 身份和计数，快捷键配置单独保存组合与 F→J 开关；窗口标题只在内存快照使用，AX 对象只保留短期引用。设置录制限本窗，日志、统计与配置不包含标题或逐键输入记录；不取屏幕内容。
@@ -20,7 +20,7 @@
 | App 激活 | 唯一目标安装路径的 `NSWorkspace.openApplication` reopen → PID / 启动时间核对 → yield / 原进程 activate | 修复单纯前台 PID 正确却无可见窗口的问题；窗口由 App 正常打开行为决定，多实例不猜测重开，不批量 AX 恢复，见 TKT-010 |
 | 窗口能力与控制 | 公开 AX 枚举 + 短期对象注册表 + 不透明 token | 标题负责辨认，token 回到同一 AX 对象负责控制；不按标题或 CG ID 猜测连接，不用私有 API |
 | 聚焦确认 | 读回 frontmost PID 与 AX focused window | 窗口动作返回成功不能替代实际焦点相等；读回失败明确反馈 |
-| 生命周期 | 覆盖层会话快照 + 异步探测 + 会话代次 | 查询超时/取消/迟到不能改变另一轮面板、替换已展示按键或触发隐式切换 |
+| 生命周期 | 覆盖层应用快照 + 激活中的重复提交保护 | 本次显示期间映射不后台重排；覆盖层不启动异步窗口枚举 |
 | 数据 | 现有 `usage.json` 统计；TKT-006 新增独立 `shortcuts.json` 配置 | `ShortcutController` 协调、`ShortcutStore` 原子保存；保存前校验并协调 Carbon 注册，失败保留旧值。缺失 / 损坏 / 无效值提供默认降级与恢复入口，合法保存键占用时提示且不静默改键；不改统计，无窗口 token / 标题入 schema |
 
 详细契约见 [DESIGN-001](../features/FEAT-001-app-switcher/design.md)，关键取舍见 [ADR-0001](../adr/0001-capability-based-window-switching.md)，兼容边界和旧判断修正见 [RES-002](../features/FEAT-001-app-switcher/multi-window-research-2026-09-24.md)。实际命令和版本证据由[命令索引](commands.md)与 [QA-001](../features/FEAT-001-app-switcher/test-plan.md)维护。

@@ -1,4 +1,6 @@
 import Foundation
+import AppKit
+import SwiftUI
 
 enum OverlayAppearanceProbe {
     private struct Failure: Error { let message: String }
@@ -17,6 +19,13 @@ enum OverlayAppearanceProbe {
                 let reopened = OverlayAppearanceStore(url: url)
                 try require(reopened.style == style && reopened.notice == nil, "reload \(style.rawValue)")
             }
+            for (legacy, expected) in [("graphite", OverlayStyle.graphite), ("porcelain", .porcelain), ("smoke", .noirGold)] {
+                let bytes = Data("{\"version\":1,\"style\":\"\(legacy)\"}".utf8)
+                try bytes.write(to: url)
+                let upgraded = OverlayAppearanceStore(url: url)
+                try require(upgraded.style == expected && upgraded.notice == nil, "legacy \(legacy) opens as \(expected.title)")
+                try require(try Data(contentsOf: url) == bytes, "opening legacy \(legacy) never rewrites user settings")
+            }
             for source in ["invalid", "{\"version\":2,\"style\":\"smoke\"}", "{\"version\":1,\"style\":\"future\"}"] {
                 let bytes = Data(source.utf8)
                 try bytes.write(to: url)
@@ -30,14 +39,22 @@ enum OverlayAppearanceProbe {
             let blocker = directory.appendingPathComponent("not-a-directory")
             try Data().write(to: blocker)
             let blocked = OverlayAppearanceStore(url: blocker.appendingPathComponent("appearance.json"))
-            try require(!blocked.select(.smoke) && blocked.style == .graphite && blocked.notice != nil, "write failure retains previous theme and explains failure")
+            try require(!blocked.select(.noirGold) && blocked.style == .graphite && blocked.notice != nil, "write failure retains previous theme and explains failure")
             for style in OverlayStyle.allCases {
-                try require(style.detailPlacement(in: CGSize(width: 760, height: 300), hasNumberRow: true) == .none, "short crowded \(style.rawValue) gives all space to keys")
+                let palette = OverlayPalette(style: style)
+                for (name, foreground) in [("body", palette.text), ("secondary", palette.secondaryText), ("empty key", palette.mutedText), ("error", palette.warning)] {
+                    let ratio = try palette.panelColors.map { try contrast(foreground, $0) }.min()!
+                    try require(ratio >= 4.5, "\(style.title) \(name) contrast \(String(format: "%.2f", ratio)):1")
+                }
+                for selected in [false, true] {
+                    for hovered in [false, true] {
+                        let colors = palette.keyColors(selected: selected, hovered: hovered)
+                        let ratio = try colors.map { try contrast(palette.keyText(selected: selected), $0) }.min()!
+                        let letterRatio = try colors.map { try contrast(palette.keyLetter(selected: selected), $0) }.min()!
+                        try require(min(ratio, letterRatio) >= 4.5, "\(style.title) key selected=\(selected) hovered=\(hovered) contrast \(String(format: "%.2f", min(ratio, letterRatio))):1")
+                    }
+                }
             }
-            try require(OverlayStyle.graphite.detailPlacement(in: CGSize(width: 1900, height: 900), hasNumberRow: true) == .none, "graphite preserves full keyboard")
-            try require(OverlayStyle.porcelain.detailPlacement(in: CGSize(width: 1300, height: 700), hasNumberRow: true) == .top, "porcelain uses top detail")
-            try require(OverlayStyle.smoke.detailPlacement(in: CGSize(width: 1300, height: 700), hasNumberRow: true) == .side, "smoke uses side detail on wide screens")
-            try require(OverlayStyle.smoke.detailPlacement(in: CGSize(width: 1100, height: 500), hasNumberRow: true) == .none, "38-key medium width does not squeeze keys for sidebar")
             let regular = OverlayView.preferredSize(in: CGSize(width: 1440, height: 900))
             let crowded = OverlayView.preferredSize(in: CGSize(width: 1440, height: 900), hasNumberRow: true)
             let wide = OverlayView.preferredSize(in: CGSize(width: 2560, height: 1440))
@@ -45,8 +62,8 @@ enum OverlayAppearanceProbe {
                         "keyboard content determines compact panel size and caps ultrawide width")
             let regularKeyWidth = (regular.width - OverlayTheme.panelPadding * 2 - 9 * OverlayTheme.keyGap) / 10
             let regularKeyHeight = (regular.height - OverlayTheme.panelChromeHeight - 2 * OverlayTheme.keyGap) / 3
-            try require(regularKeyHeight / regularKeyWidth <= 1.08,
-                        "regular keycaps stay close to square on a common display")
+            try require(abs(regular.width - 1232) < 0.1 && (1.26...1.28).contains(regularKeyHeight / regularKeyWidth),
+                        "regular keyboard matches the approved 1232pt material prototype proportions")
             let keyboard = CGRect(x: 20, y: 106, width: 1290, height: 580)
             var viewport = KeyViewportPreference.defaultValue
             KeyViewportPreference.reduce(value: &viewport) { keyboard }
@@ -58,6 +75,19 @@ enum OverlayAppearanceProbe {
             print("FAIL appearance: \((error as? Failure)?.message ?? error.localizedDescription)")
             return 1
         }
+    }
+
+    private static func contrast(_ foreground: Color, _ background: Color) throws -> Double {
+        func luminance(_ color: Color) throws -> Double {
+            guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { throw Failure(message: "color could not resolve to sRGB") }
+            let components = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map { value in
+                let component = Double(value)
+                return component <= 0.04045 ? component / 12.92 : pow((component + 0.055) / 1.055, 2.4)
+            }
+            return zip(components, [0.2126, 0.7152, 0.0722]).reduce(0) { $0 + $1.0 * $1.1 }
+        }
+        let a = try luminance(foreground), b = try luminance(background)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 
     private static func require(_ condition: Bool, _ message: String) throws {

@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- Isolated palette study. No native activation, preference writes, accounts, or network. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AppSwitcher · 皮肤预览</title>
+  <link rel="stylesheet" href="prototype.css">
+  <script src="assets/lucide.min.js" defer></script>
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="identity"><img src="assets/appswitcher.png" width="34" height="34" alt=""><strong>AppSwitcher</strong><span>皮肤预览</span></div>
+    <span class="draft-label">设计稿 · 未安装</span>
+  </header>
+  <main>
+    <section class="review-bar" aria-label="皮肤选择">
+      <div class="theme-heading"><span id="theme-letter">A</span><h1 id="theme-name">冰川白</h1></div>
+      <nav id="theme-options" class="theme-options" aria-label="候选皮肤"></nav>
+      <label class="baseline-toggle"><input id="baseline" type="checkbox"><span>对照当前石墨</span></label>
+    </section>
+    <div class="preview-toolbar">
+      <div class="preview-options">
+        <label>场景 <select id="scene"><option value="normal">日常应用</option><option value="dense">38 个应用</option><option value="long">长名称</option><option value="empty">空列表</option><option value="error">切换失败</option></select></label>
+        <fieldset class="background-options"><legend>背景</legend><label title="浅色桌面"><input type="radio" name="background" value="light" checked><span class="desktop-swatch light"></span><span class="sr-only">浅色桌面</span></label><label title="深色桌面"><input type="radio" name="background" value="dark"><span class="desktop-swatch dark"></span><span class="sr-only">深色桌面</span></label></fieldset>
+      </div>
+      <button id="reset" class="quiet-button" title="重置演示键位"><i data-lucide="rotate-ccw"></i><span>重置</span></button>
+    </div>
+    <section class="stage" data-background="light" aria-label="面板预览">
+      <div class="panel" data-theme="A" aria-label="AppSwitcher 皮肤交互样稿">
+        <header class="panel-header">
+          <img class="brand-icon" src="assets/appswitcher.png" width="36" height="36" alt="">
+          <div class="panel-brand"><strong>AppSwitcher</strong><span id="app-count">12 个应用</span></div>
+          <div class="panel-actions">
+            <button id="panel-theme" class="quiet-button" title="下一个候选皮肤"><i data-lucide="palette"></i><span id="panel-theme-label">冰川白</span></button>
+            <button id="settings" class="quiet-button" title="设置样稿"><i data-lucide="settings"></i><span>设置</span></button>
+            <button id="dismiss" class="icon-button" aria-label="收起预览" title="收起预览"><i data-lucide="x"></i></button>
+          </div>
+        </header>
+        <div class="keyboard-viewport" tabindex="0" aria-label="应用键盘区域">
+          <div id="keyboard" class="keyboard"></div>
+          <div id="empty-state" class="empty-state" hidden><i data-lucide="layout-grid"></i><strong>暂无可切换应用</strong></div>
+        </div>
+        <footer class="panel-footer"><span class="selection"><i data-lucide="app-window"></i><strong id="selected-name">Google Chrome</strong></span><span id="result" role="status" aria-live="polite">G</span></footer>
+      </div>
+      <button id="reopen" class="reopen" hidden><i data-lucide="layout-grid"></i>打开预览</button>
+    </section>
+    <section class="palette-strip" aria-label="当前皮肤色板"><div id="palette-swatches"></div><span id="theme-category">浅色 · 冷灰 / 钴蓝</span></section>
+    <footer class="page-footer"><span>仅视觉与模拟交互 · 当前安装版仍为 0.5.5</span><div><a href="https://manual.raycast.com/themes" target="_blank" rel="noreferrer">Raycast</a><a href="https://www.alfredapp.com/help/appearance/" target="_blank" rel="noreferrer">Alfred</a><a href="https://alt-tab-macos.netlify.app/" target="_blank" rel="noreferrer">AltTab</a><a href="https://developer.apple.com/design/human-interface-guidelines/color" target="_blank" rel="noreferrer">Apple HIG</a></div></footer>
+  </main>
+  <nav class="cycle-bar" aria-label="逐个比较皮肤"><button id="previous" class="icon-button" aria-label="上一款皮肤" title="上一款皮肤"><i data-lucide="arrow-left"></i></button><span id="cycle-label">A / 5 · 冰川白</span><button id="next" class="icon-button" aria-label="下一款皮肤" title="下一款皮肤"><i data-lucide="arrow-right"></i></button></nav>
+  <dialog id="settings-dialog"><form method="dialog"><header><h2>设置样稿</h2><button class="icon-button" title="关闭设置样稿" aria-label="关闭设置样稿"><i data-lucide="x"></i></button></header><dl><div><dt>唤出快捷键</dt><dd>⌘E</dd></div><div><dt>当前皮肤</dt><dd id="settings-theme">冰川白</dd></div></dl><p>只读样稿，不读取或保存本机设置。</p></form></dialog>
+</body>
+</html>

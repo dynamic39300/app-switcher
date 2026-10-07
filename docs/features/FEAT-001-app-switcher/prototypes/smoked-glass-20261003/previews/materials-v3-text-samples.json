@@ -1,0 +1,134 @@
+{
+  "obsidian": [
+    {
+      "foreground": "rgb(201, 205, 208)",
+      "selector": "#app-count",
+      "x": 228.1484375,
+      "y": 250.25
+    },
+    {
+      "foreground": "rgb(165, 176, 183)",
+      "selector": "[data-key=\"Q\"] .key-letter",
+      "x": 154.6640625,
+      "y": 302.5
+    },
+    {
+      "foreground": "rgb(237, 241, 243)",
+      "selector": "[data-key=\"W\"] .key-letter",
+      "x": 276.0234375,
+      "y": 302.5
+    },
+    {
+      "foreground": "rgb(244, 245, 245)",
+      "selector": "[data-key=\"W\"] .app-name",
+      "x": 259,
+      "y": 393.5
+    },
+    {
+      "foreground": "rgb(21, 26, 29)",
+      "selector": "[data-key=\"G\"] .key-letter",
+      "x": 689.8828125,
+      "y": 450.5
+    },
+    {
+      "foreground": "rgb(21, 26, 29)",
+      "selector": "[data-key=\"G\"] .app-name",
+      "x": 675.5,
+      "y": 541.5
+    },
+    {
+      "foreground": "rgb(244, 245, 245)",
+      "selector": "#current-name",
+      "x": 251.1484375,
+      "y": 772
+    }
+  ],
+  "porcelain": [
+    {
+      "foreground": "rgb(69, 85, 95)",
+      "selector": "#app-count",
+      "x": 228.1484375,
+      "y": 250.25
+    },
+    {
+      "foreground": "rgb(77, 96, 108)",
+      "selector": "[data-key=\"Q\"] .key-letter",
+      "x": 154.6640625,
+      "y": 302.5
+    },
+    {
+      "foreground": "rgb(69, 90, 104)",
+      "selector": "[data-key=\"W\"] .key-letter",
+      "x": 276.0234375,
+      "y": 302.5
+    },
+    {
+      "foreground": "rgb(37, 50, 58)",
+      "selector": "[data-key=\"W\"] .app-name",
+      "x": 259,
+      "y": 393.5
+    },
+    {
+      "foreground": "rgb(248, 252, 255)",
+      "selector": "[data-key=\"G\"] .key-letter",
+      "x": 689.8828125,
+      "y": 450.5
+    },
+    {
+      "foreground": "rgb(248, 252, 255)",
+      "selector": "[data-key=\"G\"] .app-name",
+      "x": 675.5,
+      "y": 541.5
+    },
+    {
+      "foreground": "rgb(37, 50, 58)",
+      "selector": "#current-name",
+      "x": 251.1484375,
+      "y": 772
+    }
+  ],
+  "noir-gold": [
+    {
+      "foreground": "rgb(205, 198, 182)",
+      "selector": "#app-count",
+      "x": 228.1484375,
+      "y": 250.25
+    },
+    {
+      "foreground": "rgb(170, 167, 150)",
+      "selector": "[data-key=\"Q\"] .key-letter",
+      "x": 154.6640625,
+      "y": 302.5
+    },
+    {
+      "foreground": "rgb(216, 205, 177)",
+      "selector": "[data-key=\"W\"] .key-letter",
+      "x": 276.0234375,
+      "y": 302.5
+    },
+    {
+      "foreground": "rgb(240, 237, 229)",
+      "selector": "[data-key=\"W\"] .app-name",
+      "x": 259,
+      "y": 393.5
+    },
+    {
+      "foreground": "rgb(255, 240, 191)",
+      "selector": "[data-key=\"G\"] .key-letter",
+      "x": 689.8828125,
+      "y": 450.5
+    },
+    {
+      "foreground": "rgb(255, 240, 191)",
+      "selector": "[data-key=\"G\"] .app-name",
+      "x": 675.5,
+      "y": 541.5
+    },
+    {
+      "foreground": "rgb(240, 237, 229)",
+      "selector": "#current-name",
+      "x": 251.1484375,
+      "y": 772
+    }
+  ]
+}

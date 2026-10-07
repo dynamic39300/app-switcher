@@ -1,7 +1,7 @@
 import AppKit
 import ApplicationServices
 
-/// App 模式无需 AX 权限；窗口模式在界面说明缺失权限，设置入口由用户主动打开。
+/// Application switching does not require AX permission; system settings are opened only on request.
 @MainActor
 enum AccessibilityGate {
     static func logStatus() {

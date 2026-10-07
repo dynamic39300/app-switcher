@@ -1,0 +1,32 @@
+[
+  {
+    "foreground": "rgb(222, 219, 215)",
+    "selector": "#app-count",
+    "x": 224.1484375,
+    "y": 262.25
+  },
+  {
+    "foreground": "rgb(214, 210, 204)",
+    "selector": "[data-key=\"Q\"] .key-letter",
+    "x": 150.625,
+    "y": 313
+  },
+  {
+    "foreground": "rgb(222, 219, 215)",
+    "selector": "[data-key=\"W\"] .key-letter",
+    "x": 272.1796875,
+    "y": 313
+  },
+  {
+    "foreground": "rgb(250, 248, 245)",
+    "selector": "[data-key=\"G\"] .app-name",
+    "x": 673.8515625,
+    "y": 543
+  },
+  {
+    "foreground": "rgb(238, 236, 233)",
+    "selector": "#current-name",
+    "x": 248.1484375,
+    "y": 761.5
+  }
+]

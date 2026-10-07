@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Material exploration only. No native app controls, preferences or telemetry. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AppSwitcher · 材质预览</title>
+  <link rel="stylesheet" href="prototype.css">
+  <script src="../skin-gallery-20261003/assets/lucide.min.js" defer></script>
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="identity"><img src="../skin-gallery-20261003/assets/appswitcher.png" width="34" height="34" alt=""><strong>AppSwitcher</strong><span>材质预览</span></div>
+    <span class="draft-label">第二轮 · 未安装</span>
+  </header>
+  <main>
+    <section class="review-bar" aria-label="材质选择">
+      <div class="theme-heading"><span id="theme-letter">A</span><h1 id="theme-name">曜石玻璃</h1></div>
+      <nav id="theme-options" class="theme-options" aria-label="候选材质"></nav>
+      <label class="baseline-toggle"><input id="baseline" type="checkbox"><span>对照旧键帽</span></label>
+    </section>
+    <div class="preview-toolbar">
+      <div class="preview-options">
+        <label>背景 <select id="wallpaper"><option value="silver">银色壁纸</option><option value="graphite">深色壁纸</option><option value="landscape">彩色壁纸</option><option value="white">纯白</option><option value="black">纯黑</option></select></label>
+        <label class="position-control">位置 <input id="wallpaper-position" type="range" min="0" max="100" value="50" aria-label="壁纸垂直位置"></label>
+        <label class="opacity-control"><input id="opaque" type="checkbox">减少透明度</label>
+        <label>场景 <select id="scene"><option value="normal">日常应用</option><option value="dense">38 个应用</option><option value="long">长名称</option><option value="empty">空列表</option><option value="error">切换失败</option></select></label>
+      </div>
+      <button id="reset" class="quiet-button" title="重置演示键位"><i data-lucide="rotate-ccw"></i><span>重置</span></button>
+    </div>
+    <section class="stage" data-wallpaper="silver" aria-label="材质与背景合成预览">
+      <div class="panel" data-theme="A" aria-label="AppSwitcher 材质交互样稿">
+        <header class="panel-header">
+          <img class="brand-icon" src="../skin-gallery-20261003/assets/appswitcher.png" width="36" height="36" alt="">
+          <div class="panel-brand"><strong>AppSwitcher</strong><span id="app-count">12 个应用</span></div>
+          <div class="panel-actions">
+            <button id="panel-theme" class="quiet-button" title="下一款材质"><i data-lucide="palette"></i><span id="panel-theme-label">曜石玻璃</span></button>
+            <button id="settings" class="quiet-button" title="设置样稿"><i data-lucide="settings"></i><span>设置</span></button>
+            <button id="dismiss" class="icon-button" aria-label="收起预览" title="收起预览"><i data-lucide="x"></i></button>
+          </div>
+        </header>
+        <div class="keyboard-viewport" tabindex="0" aria-label="应用键盘区域"><div id="keyboard" class="keyboard"></div><div id="empty-state" class="empty-state" hidden><i data-lucide="layout-grid"></i><strong>暂无可切换应用</strong></div></div>
+        <footer class="panel-footer"><span class="selection"><i data-lucide="app-window"></i><strong id="selected-name">Google Chrome</strong></span><span id="result" role="status" aria-live="polite">G</span></footer>
+      </div>
+      <button id="reopen" class="reopen" hidden><i data-lucide="layout-grid"></i>打开预览</button>
+    </section>
+    <section class="palette-strip" aria-label="当前材质参数"><div id="palette-swatches"></div><span id="theme-category">半透明烟黑 / 薄玻璃键面</span></section>
+    <footer class="page-footer"><span>视觉样稿 · 0.5.5 未改动 · 系统壁纸仅用于本机对照</span><div><a href="../skin-gallery-20261003/index.html">上一轮配色稿</a><a href="https://developer.apple.com/design/human-interface-guidelines/materials" target="_blank" rel="noreferrer">Apple Materials</a></div></footer>
+  </main>
+  <nav class="cycle-bar" aria-label="逐个比较材质"><button id="previous" class="icon-button" aria-label="上一款材质" title="上一款材质"><i data-lucide="arrow-left"></i></button><span id="cycle-label">A / 4 · 曜石玻璃</span><button id="next" class="icon-button" aria-label="下一款材质" title="下一款材质"><i data-lucide="arrow-right"></i></button></nav>
+  <dialog id="settings-dialog"><form method="dialog"><header><h2>设置样稿</h2><button class="icon-button" title="关闭设置样稿" aria-label="关闭设置样稿"><i data-lucide="x"></i></button></header><dl><div><dt>唤出快捷键</dt><dd>⌘E</dd></div><div><dt>当前材质</dt><dd id="settings-theme">曜石玻璃</dd></div></dl><p>只读样稿，不读取或保存本机设置。</p></form></dialog>
+</body>
+</html>

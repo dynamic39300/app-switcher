@@ -1,0 +1,142 @@
+{
+  "date": "2026-10-03",
+  "scope": "Standalone browser prototype; no native app changes",
+  "browser": "Codex in-app browser, CUA and Playwright interface",
+  "checks": [
+    {
+      "check": "settings-enter-does-not-activate-app",
+      "pass": true
+    },
+    {
+      "check": "accessible-move-and-swap",
+      "pass": true,
+      "actual": {
+        "count": "12 个应用",
+        "e": "E，微信",
+        "q": "Q，Mail"
+      }
+    },
+    {
+      "check": "opaque-and-reduced-motion-controls",
+      "pass": true,
+      "actual": {
+        "backdrop": "none",
+        "motion": "none"
+      }
+    },
+    {
+      "check": "directional-navigation",
+      "pass": true
+    },
+    {
+      "check": "first-mouse-click",
+      "pass": true
+    },
+    {
+      "check": "letter-activation",
+      "pass": true
+    },
+    {
+      "check": "escape-and-reopen",
+      "pass": true
+    },
+    {
+      "check": "pointer-drag-to-empty",
+      "pass": true,
+      "actual": {
+        "ghosts": 0,
+        "q": "Q，微信",
+        "visible": true,
+        "w": "W，空按键"
+      }
+    },
+    {
+      "check": "pointer-drag-to-occupied",
+      "pass": true,
+      "actual": {
+        "e": "E，微信",
+        "q": "Q，Mail"
+      }
+    },
+    {
+      "check": "desktop-1440x960",
+      "pass": true,
+      "actual": {
+        "blur": "blur(32px) saturate(0.72)",
+        "font": "11px",
+        "height": 960,
+        "images": true,
+        "keys": 26,
+        "panel": {
+          "bottom": 790,
+          "height": 584,
+          "left": 104,
+          "right": 1336,
+          "top": 206,
+          "width": 1232,
+          "x": 104,
+          "y": 206
+        },
+        "scrollWidth": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "check": "keycap-comparison-toggle",
+      "pass": true
+    },
+    {
+      "check": "three-backdrops",
+      "pass": true
+    },
+    {
+      "check": "dense-38-keys",
+      "pass": true
+    },
+    {
+      "check": "empty-and-recovery",
+      "pass": true
+    },
+    {
+      "check": "simulated-failure-keeps-panel-visible",
+      "pass": true
+    },
+    {
+      "check": "mobile-390x844-long-name",
+      "pass": true,
+      "actual": {
+        "footerText": "Google Chrome Canary / Product Design Review",
+        "keyboardViewport": 338,
+        "keyboardWidth": 880,
+        "labelHeight": 28,
+        "panelRight": 378,
+        "scrollWidth": 390,
+        "width": 390
+      }
+    },
+    {
+      "check": "console-warnings-and-errors",
+      "pass": true,
+      "actual": []
+    }
+  ],
+  "staticChecks": {
+    "javascriptSyntax": "pass",
+    "impeccable": "0 failures; one intentional thin-edge/wide-shadow advisory",
+    "framework": "142 Markdown, 0 errors, 0 warnings",
+    "gitDiffCheck": "pass"
+  },
+  "limits": [
+    "No native switching, cross-Space, performance, or full accessibility certification",
+    "Touch dragging not implemented; keyboard/select alternative provided",
+    "OS accessibility preference emulation not exercised; page controls verified"
+  ],
+  "artifacts": [
+    "desktop.jpg",
+    "mobile.jpg",
+    "drag-swap.jpg",
+    "keycap-comparison.jpg",
+    "white-background.jpg",
+    "contrast-spots.json"
+  ]
+}

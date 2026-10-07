@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AppSwitcher · 弹框材质设计</title>
+  <link rel="stylesheet" href="prototype.css">
+  <link rel="stylesheet" href="materials.css">
+  <script src="assets/lucide.min.js" defer></script>
+  <script src="prototype.js" defer></script>
+</head>
+<body data-material="porcelain">
+  <header class="review-header">
+    <div class="review-title"><h1>AppSwitcher</h1><span>弹框材质设计</span></div>
+    <div class="review-controls">
+      <div class="segmented material-options" role="group" aria-label="弹框材质">
+        <button type="button" data-material="obsidian" aria-pressed="false"><span class="option-swatch obsidian" aria-hidden="true"></span>立体曜黑</button>
+        <button type="button" data-material="porcelain" aria-pressed="true"><span class="option-swatch porcelain" aria-hidden="true"></span>银瓷</button>
+        <button type="button" data-material="noir-gold" aria-pressed="false"><span class="option-swatch noir-gold" aria-hidden="true"></span>墨金</button>
+      </div>
+      <label class="select-control"><i data-lucide="contrast" aria-hidden="true"></i><select id="backdrop" aria-label="测试底色"><option value="neutral">中性灰</option><option value="white">纯白</option><option value="black">纯黑</option></select></label>
+      <button id="review-options" class="icon-button" title="预览选项" aria-label="预览选项"><i data-lucide="sliders-horizontal"></i></button>
+    </div>
+  </header>
+  <main id="stage" class="stage" data-backdrop="neutral">
+    <section id="panel" class="panel" aria-label="AppSwitcher 弹框样稿" tabindex="-1">
+      <header class="panel-header">
+        <img class="brand-icon" src="assets/appswitcher.png" width="34" height="34" alt="">
+        <div class="brand"><h2>AppSwitcher</h2><span id="app-count">12 个应用</span></div>
+        <div class="panel-actions"><span class="material-name"><span class="material-swatch"></span><span id="material-label">银瓷</span></span><button id="settings" class="icon-button" title="样稿设置" aria-label="样稿设置"><i data-lucide="settings-2"></i></button><button id="dismiss" class="icon-button" title="收起" aria-label="收起 AppSwitcher"><i data-lucide="x"></i></button></div>
+      </header>
+      <div id="keyboard-viewport" class="keyboard-viewport" role="region" aria-label="应用键盘" tabindex="0">
+        <div id="keyboard" class="keyboard"></div>
+        <div id="empty" class="empty-state" hidden><i data-lucide="app-window"></i><strong>暂无可切换应用</strong><button id="restore-apps" class="text-button">恢复示例应用</button></div>
+      </div>
+      <footer class="panel-footer"><div class="current-app"><img id="current-icon" src="assets/chrome.png" width="22" height="22" alt=""><span id="current-name">Google Chrome</span></div><div id="selection-status" role="status" aria-live="polite"><span id="status-text"></span><kbd id="current-key">G</kbd><i data-lucide="corner-down-left"></i></div></footer>
+    </section>
+    <div id="closed-state" class="closed-state" hidden><div id="activation-result" role="status" aria-live="polite" hidden><img id="activated-icon" src="assets/chrome.png" width="72" height="72" alt=""><strong id="activated-name"></strong><span>模拟切换完成</span></div><button id="reopen" class="reopen"><i data-lucide="command"></i>唤出 AppSwitcher</button></div>
+  </main>
+  <footer class="review-footer"><span>独立交互样稿 · 不改动已安装的软件</span><a href="../material-gallery-20261003/index.html">上一轮完整样稿 <i data-lucide="arrow-up-right"></i></a></footer>
+  <dialog id="options-dialog" aria-labelledby="options-title"><form id="options-form" method="dialog">
+    <header><h2 id="options-title">预览选项</h2><button class="icon-button" aria-label="关闭预览选项" title="关闭"><i data-lucide="x"></i></button></header>
+    <label class="option-row"><span>减少动态效果</span><input id="quiet-motion" type="checkbox" role="switch"></label>
+    <label class="option-row"><span>场景</span><select id="scene"><option value="normal">日常应用</option><option value="dense">38 个应用</option><option value="long">长应用名称</option><option value="empty">空列表</option><option value="error">切换失败</option></select></label>
+    <fieldset><legend>键位调整</legend><div class="mapping-fields"><label>应用<select id="move-source" aria-label="要移动的应用"></select></label><i data-lucide="arrow-right"></i><label>按键<select id="move-target" aria-label="目标按键"></select></label><button id="move" type="button" class="action-button">移动</button></div><p id="mapping-status" role="status" aria-live="polite"></p></fieldset>
+    <div class="dialog-footer"><span>仅本页示例，不保存系统配置。</span><button id="reset" type="button" class="icon-button" aria-label="重置演示键位" title="重置演示键位"><i data-lucide="rotate-ccw"></i></button></div>
+  </form></dialog>
+</body>
+</html>

@@ -71,6 +71,8 @@ MainActor.assumeIsolated {
         }
     } else if CommandLine.arguments.contains("--verify-commerce") {
         exit(Int32(CommerceProbe.run()))
+    } else if CommandLine.arguments.contains("--verify-sequence-input") {
+        exit(Int32(SequenceInputProbe.run()))
     } else if CommandLine.arguments.contains("--verify-shortcuts") {
         exit(Int32(ShortcutRegistrationProbe.run()))
     } else if CommandLine.arguments.contains("--verify-branding") {

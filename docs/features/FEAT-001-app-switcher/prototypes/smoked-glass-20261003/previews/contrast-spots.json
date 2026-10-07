@@ -1,0 +1,74 @@
+{
+  "method": "Adjacent background spot samples in final white-background JPEG; not exhaustive WCAG or all-state contrast audit",
+  "viewport": [
+    1440,
+    960
+  ],
+  "samples": [
+    {
+      "foreground": "rgb(222, 219, 215)",
+      "selector": "#app-count",
+      "x": 224.1484375,
+      "y": 262.25,
+      "background": [
+        79,
+        79,
+        79
+      ],
+      "contrast": 5.94,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(214, 210, 204)",
+      "selector": "[data-key=\"Q\"] .key-letter",
+      "x": 150.625,
+      "y": 313,
+      "background": [
+        87,
+        87,
+        87
+      ],
+      "contrast": 4.8,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(222, 219, 215)",
+      "selector": "[data-key=\"W\"] .key-letter",
+      "x": 272.1796875,
+      "y": 313,
+      "background": [
+        70,
+        70,
+        70
+      ],
+      "contrast": 6.84,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(250, 248, 245)",
+      "selector": "[data-key=\"G\"] .app-name",
+      "x": 673.8515625,
+      "y": 543,
+      "background": [
+        92,
+        92,
+        92
+      ],
+      "contrast": 6.31,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(238, 236, 233)",
+      "selector": "#current-name",
+      "x": 248.1484375,
+      "y": 761.5,
+      "background": [
+        73,
+        73,
+        73
+      ],
+      "contrast": 7.64,
+      "pass": true
+    }
+  ]
+}

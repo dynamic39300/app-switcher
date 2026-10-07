@@ -17,7 +17,6 @@ final class OverlayPanel {
     private var deactivationObserver: NSObjectProtocol?
     private var icons: [String: NSImage] = [:]
     private let iconOverrides: [String: NSImage]
-    private var mode: OverlayMode = .applications
     private var isLoading = false
     private var message: String?
     private var feedbackIsSuccess = false
@@ -33,7 +32,6 @@ final class OverlayPanel {
     private(set) var keyMap: [Key: Candidate] = [:]
     var onKey: ((Key) -> Void)?
     var onCancel: ((Bool) -> Void)?
-    var onToggleMode: (() -> Void)?
     var onSettings: (() -> Void)?
     var onQuit: ((Key) -> Void)?
     var onRemap: ((Key, Key, String) -> Bool)?
@@ -63,7 +61,7 @@ final class OverlayPanel {
     }
 
     func show(
-        keyMap: [Key: Candidate], mode: OverlayMode = .applications,
+        keyMap: [Key: Candidate],
         isLoading: Bool = false, message: String? = nil, rememberPrevious: Bool = true
     ) {
         let isNewPresentation = !panel.isVisible
@@ -72,16 +70,15 @@ final class OverlayPanel {
             let mouse = NSEvent.mouseLocation
             presentationScreen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
         }
-        update(keyMap: keyMap, mode: mode, isLoading: isLoading, message: message)
+        update(keyMap: keyMap, isLoading: isLoading, message: message)
         if isNewPresentation { sizeToScreen() }
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
     }
 
-    func update(keyMap: [Key: Candidate], mode: OverlayMode, isLoading: Bool = false, message: String? = nil, isSuccess: Bool = false) {
+    func update(keyMap: [Key: Candidate], isLoading: Bool = false, message: String? = nil, isSuccess: Bool = false) {
         let selectedID = selectedKey.flatMap { self.keyMap[$0]?.id }
         self.keyMap = keyMap
-        self.mode = mode
         self.isLoading = isLoading
         self.message = message
         feedbackIsSuccess = isSuccess
@@ -108,7 +105,7 @@ final class OverlayPanel {
             icons = [:]
             selectedKey = nil
             message = nil
-            // Drop the SwiftUI value snapshot too, including transient window titles.
+            // Drop the SwiftUI value snapshot too.
             hostingView = nil
             panel.contentView = nil
         }
@@ -120,11 +117,10 @@ final class OverlayPanel {
     private func render() {
         let notices = [appearance.notice, mappingStore.notice].compactMap { $0 }.joined(separator: " ")
         let view = OverlayView(
-            keyMap: keyMap, icons: icons, mode: mode, selectedKey: selectedKey,
+            keyMap: keyMap, icons: icons, selectedKey: selectedKey,
             isLoading: isLoading, message: message,
             onSelect: { [weak self] key in self?.select(key) },
             onActivate: { [weak self] key in self?.activate(key) },
-            onToggleMode: { [weak self] in self?.onToggleMode?() },
             onCancel: { [weak self] in self?.onCancel?(true) },
             onSettings: { [weak self] in self?.onSettings?() },
             onQuit: { [weak self] key in self?.onQuit?(key) },
@@ -196,6 +192,15 @@ final class OverlayPanel {
                                                    hasNumberRow: keyMap.keys.contains { !$0.isLetter }), display: true)
     }
 
+    func handleGlobalMouseDown(_ event: NSEvent) {
+        guard panel.isVisible else { return }
+        // A click can also reach the global monitor during activation from a full-screen Space.
+        // Classify the event's screen position, not its delivery channel or the later cursor position.
+        let location = event.window?.convertPoint(toScreen: event.locationInWindow) ?? event.locationInWindow
+        guard !panel.frame.contains(location) else { return }
+        onCancel?(false)
+    }
+
     private func installEventMonitors() {
         if let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
             guard let self, self.panel.isVisible, self.panel.isKeyWindow else { return event }
@@ -214,7 +219,6 @@ final class OverlayPanel {
             if event.keyCode != 53 && !event.modifierFlags.intersection([.command, .control, .option]).isEmpty { return event }
             switch event.keyCode {
             case 53: self.onCancel?(true)
-            case 48: if !event.isARepeat { self.onToggleMode?() }
             case 36, 76:
                 if !event.isARepeat, let key = self.selectedKey { self.activate(key) }
             case 123, 124, 125, 126:
@@ -229,9 +233,8 @@ final class OverlayPanel {
             if let self, self.panel.isVisible, event.window !== self.panel { self.onCancel?(false) }
             return event
         }) { monitors.append(monitor) }
-        if let monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] _ in
-            guard let self, self.panel.isVisible else { return }
-            self.onCancel?(false)
+        if let monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] event in
+            self?.handleGlobalMouseDown(event)
         }) { monitors.append(monitor) }
         deactivationObserver = NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {

@@ -1,0 +1,237 @@
+{
+  "browser": "154.0.8037.95",
+  "contrast": [
+    {
+      "variant": "A",
+      "wallpaper": "silver",
+      "minimum": 5.57,
+      "failures": []
+    },
+    {
+      "variant": "A",
+      "wallpaper": "graphite",
+      "minimum": 9.2,
+      "failures": []
+    },
+    {
+      "variant": "A",
+      "wallpaper": "landscape",
+      "minimum": 7.74,
+      "failures": []
+    },
+    {
+      "variant": "A",
+      "wallpaper": "white",
+      "minimum": 4.57,
+      "failures": []
+    },
+    {
+      "variant": "A",
+      "wallpaper": "black",
+      "minimum": 10.97,
+      "failures": []
+    },
+    {
+      "variant": "B",
+      "wallpaper": "silver",
+      "minimum": 6.63,
+      "failures": []
+    },
+    {
+      "variant": "B",
+      "wallpaper": "graphite",
+      "minimum": 4.78,
+      "failures": []
+    },
+    {
+      "variant": "B",
+      "wallpaper": "landscape",
+      "minimum": 5.64,
+      "failures": []
+    },
+    {
+      "variant": "B",
+      "wallpaper": "white",
+      "minimum": 7.92,
+      "failures": []
+    },
+    {
+      "variant": "B",
+      "wallpaper": "black",
+      "minimum": 4.68,
+      "failures": []
+    },
+    {
+      "variant": "C",
+      "wallpaper": "silver",
+      "minimum": 5.12,
+      "failures": []
+    },
+    {
+      "variant": "C",
+      "wallpaper": "graphite",
+      "minimum": 4.61,
+      "failures": []
+    },
+    {
+      "variant": "C",
+      "wallpaper": "landscape",
+      "minimum": 4.85,
+      "failures": []
+    },
+    {
+      "variant": "C",
+      "wallpaper": "white",
+      "minimum": 5.54,
+      "failures": []
+    },
+    {
+      "variant": "C",
+      "wallpaper": "black",
+      "minimum": 4.56,
+      "failures": []
+    },
+    {
+      "variant": "D",
+      "wallpaper": "silver",
+      "minimum": 6.84,
+      "failures": []
+    },
+    {
+      "variant": "D",
+      "wallpaper": "graphite",
+      "minimum": 6.84,
+      "failures": []
+    },
+    {
+      "variant": "D",
+      "wallpaper": "landscape",
+      "minimum": 6.84,
+      "failures": []
+    },
+    {
+      "variant": "D",
+      "wallpaper": "white",
+      "minimum": 6.84,
+      "failures": []
+    },
+    {
+      "variant": "D",
+      "wallpaper": "black",
+      "minimum": 6.84,
+      "failures": []
+    }
+  ],
+  "layouts": [
+    {
+      "variant": "A",
+      "width": 390,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "A",
+      "width": 900,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "A",
+      "width": 1920,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "B",
+      "width": 390,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "B",
+      "width": 900,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "B",
+      "width": 1920,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "C",
+      "width": 390,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "C",
+      "width": 900,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "C",
+      "width": 1920,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "D",
+      "width": 390,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "D",
+      "width": 900,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    },
+    {
+      "variant": "D",
+      "width": 1920,
+      "overflow": false,
+      "brokenImages": 0,
+      "controlsOutside": [],
+      "clippedLabels": 0
+    }
+  ],
+  "interactions": [
+    "wallpaper movement changes composited panel pixels",
+    "reduced transparency removes blur and isolates interior from wallpaper",
+    "mouse press/release, keyboard, material cycle, URL reload, baseline, dialog, reopen, drag/reset",
+    "all four materials: 38 keys, long names, empty, failure",
+    "reduced motion and focused Space activation"
+  ],
+  "limitations": "Sampled composited text contrast for fixed demo content; not a complete WCAG or native macOS audit.",
+  "typeHierarchy": {
+    "body": "14px",
+    "h1": "24px",
+    "h2": "18px"
+  },
+  "errors": []
+}

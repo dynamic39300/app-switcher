@@ -355,7 +355,7 @@ enum AppActivationProbe {
             let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier == parentPID
             // A PID-only success with no visible surface would bring back the old bug.
             let correctResult = visible ? result == .success && frontmost
-                : result == .failure("未能显示这个应用的现有窗口。请尝试窗口模式，或先在原应用中打开窗口。")
+                : result == .failure("未能显示这个应用的现有窗口。请先在原应用中打开窗口后重试。")
             let passed = correctResult && (state["reopenCallbacks"] as? Int) == 4
                 && (scenario != "hidden" || visible)
             if !passed { failures += 1 }
@@ -383,7 +383,7 @@ enum AppActivationProbe {
         print("@state")
         guard let afterLine = await reader.line(), let afterData = afterLine.data(using: .utf8),
               let afterState = (try? JSONSerialization.jsonObject(with: afterData)) as? [String: Any] else { return 2 }
-        let rejected = ambiguousResult == .failure("这个应用有多个运行实例，无法确认要恢复哪一个。请直接选择目标窗口。")
+        let rejected = ambiguousResult == .failure("这个应用有多个运行实例，无法确认要恢复哪一个。请在原应用中操作所需实例。")
         let noReopen = afterState["reopenCallbacks"] as? Int == beforeReopenCount
         let noActivation = afterAmbiguousPID == getpid()
         let ambiguityPassed = rejected && noReopen && noActivation

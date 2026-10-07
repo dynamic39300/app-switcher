@@ -2,25 +2,15 @@ import AppKit
 import SwiftUI
 import AppSwitcherCore
 
-enum OverlayMode: String {
-    case applications
-    case windows
-
-    var title: String { self == .applications ? "应用" : "窗口" }
-    var alternateTitle: String { self == .applications ? "窗口" : "应用" }
-}
-
 /// 仅呈现本次候选快照。目标枚举、图标读取及激活都由 controller 完成。
 struct OverlayView: View {
     let keyMap: [Key: Candidate]
     let icons: [String: NSImage]
-    let mode: OverlayMode
     let selectedKey: Key?
     let isLoading: Bool
     let message: String?
     let onSelect: (Key) -> Void
     let onActivate: (Key) -> Void
-    let onToggleMode: () -> Void
     let onCancel: () -> Void
     var onSettings: (() -> Void)? = nil
     var onQuit: ((Key) -> Void)? = nil
@@ -65,7 +55,7 @@ struct OverlayView: View {
     }
     private var inspectedCandidate: Candidate? { selectedKey.flatMap { keyMap[$0] } }
     private var palette: OverlayPalette { OverlayPalette(style: style) }
-    private var canRemap: Bool { mode == .applications && !isLoading && onRemap != nil }
+    private var canRemap: Bool { !isLoading && onRemap != nil }
     private var dropKey: Key? {
         guard let draggedKey else { return nil }
         return key(at: draggedKey.location)
@@ -103,7 +93,7 @@ struct OverlayView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     GeometryReader { keyboardGeometry in
-                        themedKeyboard(size: keyboardGeometry.size)
+                        keyboardRegion(size: keyboardGeometry.size)
                             .preference(key: KeyViewportPreference.self, value: keyboardGeometry.frame(in: .named("key-drag")))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -119,13 +109,21 @@ struct OverlayView: View {
         .overlay { dragVisuals }
         .background {
             // Only the background participates: candidate and toolbar buttons keep their clicks.
-            palette.panelGradient
+            RoundedRectangle(cornerRadius: OverlayTheme.panelRadius, style: .continuous)
+                .fill(palette.panelGradient
+                    .shadow(.inner(color: palette.topEdge, radius: 1, y: 1))
+                    .shadow(.inner(color: palette.base.opacity(0.6), radius: 1, y: -2)))
                 .gesture(moveGesture)
         }
         .clipShape(RoundedRectangle(cornerRadius: OverlayTheme.panelRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: OverlayTheme.panelRadius, style: .continuous)
-                .strokeBorder(contrast == .increased ? palette.strongBorder : palette.border, lineWidth: 1)
+                .strokeBorder(palette.panelRim, lineWidth: contrast == .increased ? 2 : 1)
+                .allowsHitTesting(false)
+            RoundedRectangle(cornerRadius: OverlayTheme.panelRadius - 4, style: .continuous)
+                .strokeBorder(contrast == .increased ? palette.strongBorder : palette.innerRim, lineWidth: 1)
+                .padding(4)
+                .allowsHitTesting(false)
         }
         .preferredColorScheme(style.colorScheme)
         .onChange(of: isMovingWindow) { wasMoving, isMoving in
@@ -141,9 +139,8 @@ struct OverlayView: View {
         .onChange(of: keyViewport) { _, _ in if guide != nil { stopGuide() } }
         .onChange(of: keyFrames) { _, _ in if guide != nil { stopGuide() } }
         .onChange(of: style) { _, _ in stopGuide(); cancelDrag() }
-        .onChange(of: mode) { _, _ in stopGuide(); cancelDrag(); hoveredKey = nil; hoveredQuitKey = nil }
         .onDisappear { cancelDrag(); stopGuide(); hoveredKey = nil }
-        .task(id: KeyGuideRequest(enabled: showsDragGuide, revision: guideRevision, mode: mode)) { await playGuide() }
+        .task(id: KeyGuideRequest(enabled: showsDragGuide, revision: guideRevision)) { await playGuide() }
         .task(id: landingKey) {
             guard landingKey != nil else { return }
             try? await Task.sleep(for: .milliseconds(650))
@@ -154,7 +151,7 @@ struct OverlayView: View {
             Button("取消", role: .cancel) {}
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("AppSwitcher，切换\(mode.title)")
+        .accessibilityLabel("AppSwitcher，切换应用")
     }
 
     private var header: some View {
@@ -162,12 +159,6 @@ struct OverlayView: View {
             headerDragArea
             if canRemap { remappingMenu }
             appearanceButtons
-            HStack(spacing: 3) {
-                modeButton(.applications, symbol: "square.grid.2x2")
-                modeButton(.windows, symbol: "macwindow.on.rectangle")
-            }
-            .padding(3)
-            .background(palette.base.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
             if let onSettings {
                 Button(action: onSettings) {
                     Label("设置", systemImage: "gearshape")
@@ -202,11 +193,17 @@ struct OverlayView: View {
         HStack(spacing: 2) {
             ForEach(OverlayStyle.allCases, id: \.rawValue) { option in
                 Button { onChangeStyle?(option) } label: {
-                    Text(option.shortTitle)
-                        .font(.system(size: 11, weight: option == style ? .semibold : .regular))
-                        .foregroundStyle(option == style ? palette.text : palette.secondaryText)
-                        .padding(.horizontal, 9).frame(height: 28)
-                        .background(option == style ? palette.surfaceHover : .clear, in: RoundedRectangle(cornerRadius: 7))
+                    HStack(spacing: 5) {
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(OverlayPalette(style: option).keyGradient(selected: false, hovered: false))
+                            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(OverlayPalette(style: option).panelRim, lineWidth: 1))
+                            .frame(width: 12, height: 12).accessibilityHidden(true)
+                        Text(option.shortTitle)
+                            .font(.system(size: 11, weight: option == style ? .semibold : .regular))
+                    }
+                    .foregroundStyle(option == style ? palette.text : palette.secondaryText)
+                    .padding(.horizontal, 8).frame(height: 28)
+                    .background(option == style ? palette.surfaceHover : .clear, in: RoundedRectangle(cornerRadius: 6))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("外观：\(option.title)")
@@ -215,54 +212,9 @@ struct OverlayView: View {
             }
         }
         .padding(3)
-        .background(palette.base.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
+        .background(palette.base.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("外观样式")
-    }
-
-    @ViewBuilder
-    private func themedKeyboard(size: CGSize) -> some View {
-        let placement = style.detailPlacement(in: size, hasNumberRow: hasNumberRow)
-        if placement == .side {
-            HStack(spacing: 16) {
-                targetDetail(vertical: true)
-                    .frame(width: min(210, size.width * 0.17))
-                GeometryReader { inner in keyboardRegion(size: inner.size) }
-            }
-        } else if placement == .top {
-            VStack(spacing: 12) {
-                targetDetail(vertical: false).frame(height: 68)
-                GeometryReader { inner in keyboardRegion(size: inner.size) }
-            }
-        } else {
-            keyboardRegion(size: size)
-        }
-    }
-
-    private func targetDetail(vertical: Bool) -> some View {
-        let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: 18)) : AnyLayout(HStackLayout(spacing: 16))
-        return layout {
-            if let candidate = inspectedCandidate {
-                appIcon(candidate, size: vertical ? 96 : 58)
-                VStack(alignment: .leading, spacing: 7) {
-                    Text(candidate.displayName).font(.system(size: vertical ? 22 : 18, weight: .semibold))
-                        .foregroundStyle(palette.text).lineLimit(2)
-                    Text(candidate.isWindow ? candidate.title : (mode == .windows ? "应用入口" : "切换到应用"))
-                        .font(.system(size: 12)).foregroundStyle(palette.secondaryText)
-                        .lineLimit(vertical ? 4 : 2)
-                }
-                if !vertical { Spacer(minLength: 0) }
-                if let selectedKey {
-                    Text("\(selectedKey.label)  ↵")
-                        .font(.system(size: 14, weight: .medium, design: .monospaced))
-                        .foregroundStyle(palette.primary)
-                }
-            } else { Text("选择一个目标").foregroundStyle(palette.secondaryText) }
-        }
-        .padding(vertical ? 16 : 0)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: vertical ? .leading : .center)
-        .contentShape(Rectangle()).gesture(moveGesture)
-        .accessibilityElement(children: .combine)
     }
 
     private var headerDragArea: some View {
@@ -270,7 +222,7 @@ struct OverlayView: View {
             AppBrandMark()
             VStack(alignment: .leading, spacing: 2) {
                 Text("AppSwitcher")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(palette.text)
                 Text(headerSubtitle)
                     .font(.system(size: 11))
@@ -285,31 +237,7 @@ struct OverlayView: View {
     }
 
     private var headerSubtitle: String {
-        if isLoading { return "正在读取可用\(mode.title)…" }
-        if mode == .applications { return "\(keyMap.count) 个应用" }
-        let windows = keyMap.values.filter(\.isWindow).count
-        let applications = keyMap.count - windows
-        if applications == 0 { return "切换窗口 · \(windows) 个窗口" }
-        return "切换窗口 · \(windows) 个窗口 · \(applications) 个应用入口"
-    }
-
-    private func modeButton(_ buttonMode: OverlayMode, symbol: String) -> some View {
-        Button {
-            if buttonMode != mode { onToggleMode() }
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: symbol).font(.system(size: 11))
-                Text(buttonMode.title).font(.system(size: 12, weight: .medium))
-            }
-            .foregroundStyle(buttonMode == mode ? palette.text : palette.secondaryText)
-            .padding(.horizontal, 12)
-            .frame(height: 28)
-            .background(buttonMode == mode ? palette.surfaceHover : .clear, in: RoundedRectangle(cornerRadius: 7))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("切换\(buttonMode.title)模式")
-        .accessibilityAddTraits(buttonMode == mode ? .isSelected : [])
-        .help("切换\(buttonMode.title)模式（Tab）")
+        isLoading ? "正在读取可用应用…" : "\(keyMap.count) 个应用"
     }
 
     @ViewBuilder
@@ -352,6 +280,7 @@ struct OverlayView: View {
                 HStack(spacing: OverlayTheme.keyGap) {
                     ForEach(row, id: \.label) { key in
                         keycap(key, width: keyWidth, height: keyHeight)
+                            .frame(width: keyWidth, height: keyHeight)
                             .id(key.label)
                             .background {
                                 GeometryReader { geometry in
@@ -380,7 +309,7 @@ struct OverlayView: View {
         if let candidate = keyMap[key] {
             ZStack(alignment: .topTrailing) {
                 Button { if draggedKey == nil { stopGuide(); onActivate(key) } } label: {
-                    populatedKeycap(key, candidate: candidate, width: max(1, width - 8), height: max(1, height - 10))
+                    populatedKeycap(key, candidate: candidate, width: max(1, width - 2), height: max(1, height - 5))
                 }
                 .buttonStyle(MaterialKeycapStyle(style: style, selected: selectedKey == key, hovered: hoveredKey == key))
                 .onHover { hovering in hoveredKey = hovering ? key : (hoveredKey == key ? nil : hoveredKey) }
@@ -389,7 +318,7 @@ struct OverlayView: View {
                 .highPriorityGesture(keyDrag(from: key, candidate: candidate), including: canRemap ? .all : .none)
                 .help(accessibilityTitle(candidate, key: key))
                 .accessibilityLabel(accessibilityTitle(candidate, key: key))
-                .accessibilityHint(candidate.isWindow ? "切换到这个窗口" : "切换到这个应用")
+                .accessibilityHint("切换到这个应用")
                 .accessibilityAddTraits(selectedKey == key ? .isSelected : [])
                 .contextMenu {
                     if canRemap {
@@ -406,7 +335,7 @@ struct OverlayView: View {
                         }
                     }
                 }
-                if mode == .applications, onQuit != nil, !isLoading, draggedKey == nil,
+                if !candidate.isWindow, onQuit != nil, !isLoading, draggedKey == nil,
                    candidate.groupID != "com.apple.finder" {
                     Button {
                         stopGuide()
@@ -437,19 +366,23 @@ struct OverlayView: View {
         } else {
             VStack {
                 HStack {
-                    Spacer()
                     Text(key.label)
                         .font(.system(size: keyLabelSize(width: width), weight: .medium, design: .monospaced))
                         .foregroundStyle(contrast == .increased ? palette.secondaryText : palette.mutedText)
+                    Spacer()
                 }
                 Spacer()
             }
             .padding(10)
             .frame(width: width, height: height)
-            .background(palette.emptySurface, in: RoundedRectangle(cornerRadius: OverlayTheme.keyRadius))
+            .background {
+                RoundedRectangle(cornerRadius: OverlayTheme.keyRadius)
+                    .fill(palette.emptySurface.shadow(.inner(color: palette.base.opacity(0.25), radius: 2, y: 1)))
+            }
             .overlay {
                 RoundedRectangle(cornerRadius: OverlayTheme.keyRadius)
-                    .strokeBorder(contrast == .increased ? palette.strongBorder : palette.border, lineWidth: 1)
+                    .strokeBorder(contrast == .increased ? palette.strongBorder : palette.innerRim.opacity(0.55), lineWidth: 1)
+                    .allowsHitTesting(false)
             }
             .accessibilityHidden(true)
             .contentShape(Rectangle())
@@ -460,60 +393,42 @@ struct OverlayView: View {
     private func populatedKeycap(_ key: Key, candidate: Candidate, width: CGFloat, height: CGFloat) -> some View {
         let isSelected = selectedKey == key
         let compactContent = width < 85 || height < 105
-        let nameSize = max(11, min(16, width * 0.105, height * 0.105))
-        let detailSize = max(10, min(12, nameSize - 1))
-        let spacing: CGFloat = height > 140 ? 8 : 3
-        // 先为两行名称、窗口说明留位，剩余空间再用于图标；不再按固定 64pt 封顶。
-        let detailHeight = compactContent ? 0 : (candidate.isWindow ? detailSize * 2.5 : (mode == .windows ? detailSize * 1.25 : 0))
-        let textHeight = nameSize * (compactContent ? 1.4 : 2.5) + detailHeight + spacing * (detailHeight > 0 ? 2 : 1)
+        let nameSize: CGFloat = compactContent ? 11 : 12
+        let spacing: CGFloat = 6
+        // Reserve the name before sizing the icon.
+        let textHeight = nameSize * (compactContent ? 1.4 : 2.5) + spacing
         let topReserve: CGFloat = compactContent ? 4 : 8
-        let preferredIconSize = max(18, min(width * 0.68, height * 0.52, height - 16 - textHeight))
-        let inlineKeyLabel = width < 70 || (height - preferredIconSize - textHeight) / 2 < keyLabelSize(width: width) + 20
+        let preferredIconSize = max(18, min(60, width * 0.68, height * 0.52, height - 16 - textHeight))
+        let inlineKeyLabel = width < 70 || height < 100
         let keyLabelWidth = ceil(keyLabelSize(width: width) * 0.75)
         let iconWidth = width - 14 - (inlineKeyLabel ? keyLabelWidth + 2 : 0)
         let iconSize = min(preferredIconSize, max(18, iconWidth))
         return VStack(spacing: spacing) {
             if inlineKeyLabel {
-                // 图标接近右上角键标时改为并排，短屏和长标题也不互相遮挡。
+                // Keep the key label beside the icon when vertical space is tight.
                 HStack(alignment: .top, spacing: 2) {
-                    if mode == .applications { keyLabel(key, width: width, selected: isSelected).frame(width: keyLabelWidth) }
+                    keyLabel(key, width: width, selected: isSelected).frame(width: keyLabelWidth)
                     appIcon(candidate, size: iconSize).matchedGeometryEffect(id: candidate.id, in: keyMotion)
                         .frame(maxWidth: .infinity)
-                    if mode == .windows { keyLabel(key, width: width, selected: isSelected).frame(width: keyLabelWidth) }
                 }
             } else {
                 appIcon(candidate, size: iconSize).matchedGeometryEffect(id: candidate.id, in: keyMotion)
             }
             Text(candidate.displayName)
                 .font(.system(size: nameSize, weight: .medium))
-                .foregroundStyle(palette.text)
+                .foregroundStyle(palette.keyText(selected: isSelected))
                 .multilineTextAlignment(.center)
                 .lineLimit(compactContent ? 1 : 2)
                 .truncationMode(.tail)
                 .minimumScaleFactor(compactContent ? 0.85 : 1)
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(height: compactContent ? 16 : 30, alignment: .top)
                 .frame(maxWidth: .infinity)
-            if candidate.isWindow && !compactContent {
-                Text(candidate.title)
-                    .font(.system(size: detailSize))
-                    .foregroundStyle(palette.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .truncationMode(.tail)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-            } else if mode == .windows && !compactContent {
-                Text("应用入口")
-                    .font(.system(size: detailSize))
-                    .foregroundStyle(palette.secondaryText)
-                    .lineLimit(1)
-            }
         }
         .padding(.horizontal, 7)
         .padding(.top, topReserve)
         .padding(.bottom, compactContent ? 4 : 8)
         .frame(width: width, height: height)
-        .overlay(alignment: mode == .applications ? .topLeading : .topTrailing) {
+        .overlay(alignment: .topLeading) {
             if !inlineKeyLabel {
                 keyLabel(key, width: width, selected: isSelected)
                     .padding(10)
@@ -527,7 +442,7 @@ struct OverlayView: View {
     private func keyLabel(_ key: Key, width: CGFloat, selected: Bool) -> some View {
         Text(key.label)
             .font(.system(size: keyLabelSize(width: width), weight: .semibold, design: .monospaced))
-            .foregroundStyle(selected ? palette.primary : palette.secondaryText)
+            .foregroundStyle(palette.keyLetter(selected: selected))
     }
 
     @ViewBuilder
@@ -549,7 +464,7 @@ struct OverlayView: View {
     }
 
     private func keyLabelSize(width: CGFloat) -> CGFloat {
-        max(12, min(18, width * 0.12))
+        11
     }
 
     private var remappingMenu: some View {
@@ -696,15 +611,15 @@ struct OverlayView: View {
                         .foregroundStyle(feedbackIsSuccess ? palette.primary : palette.warning)
                         .lineLimit(2)
                 } else if let candidate = inspectedCandidate {
-                    Image(systemName: candidate.isWindow ? "macwindow" : "app")
+                    Image(systemName: "app")
                         .foregroundStyle(palette.secondaryText)
-                    Text(candidate.isWindow ? "\(candidate.displayName) · \(candidate.title)" : candidate.displayName)
+                    Text(candidate.displayName)
                         .foregroundStyle(palette.text)
                         .lineLimit(2)
                     Spacer(minLength: 8)
                 } else {
                     Text(keyMap.isEmpty ? (isLoading ? "可随时按 Esc 关闭" : "打开应用后再次唤出")
-                         : (mode == .applications ? "按键或点按切换应用" : "窗口可单独选择，其余保留应用入口"))
+                         : "按键或点按切换应用")
                         .foregroundStyle(palette.secondaryText)
                 }
                 Spacer(minLength: 0)
@@ -713,7 +628,6 @@ struct OverlayView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: 28, alignment: .center)
             HStack(spacing: 17) {
-                shortcut("Tab", text: "切换\(mode.alternateTitle)模式")
                 shortcut("← ↑ ↓ →", text: "选择")
                 shortcut("↵", text: "切换")
                 Spacer(minLength: 8)
@@ -749,10 +663,10 @@ struct OverlayView: View {
                     .font(.system(size: 28, weight: .light))
                     .foregroundStyle(message == nil ? palette.secondaryText : palette.warning)
             }
-            Text(isLoading ? "正在读取可用\(mode.title)" : (message == nil ? "暂无可切换的应用" : "暂时无法切换"))
+            Text(isLoading ? "正在读取可用应用" : (message == nil ? "暂无可切换的应用" : "暂时无法切换"))
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(palette.text)
-            Text(isLoading ? "请稍候，也可以按 Esc 关闭" : (message == nil ? "打开一个应用窗口后，再次唤出 AppSwitcher" : "按 Esc 关闭后重新唤出，或切换模式重试"))
+            Text(isLoading ? "请稍候，也可以按 Esc 关闭" : (message == nil ? "打开一个应用窗口后，再次唤出 AppSwitcher" : "按 Esc 关闭后重新唤出"))
                 .font(.system(size: 12))
                 .foregroundStyle(palette.secondaryText)
         }
@@ -764,6 +678,6 @@ struct OverlayView: View {
     }
 
     private func accessibilityTitle(_ candidate: Candidate, key: Key) -> String {
-        "\(key.label)，\(candidate.displayName)" + (candidate.isWindow ? "，\(candidate.title)" : "，应用入口")
+        "\(key.label)，\(candidate.displayName)，应用入口"
     }
 }

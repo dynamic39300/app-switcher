@@ -37,7 +37,6 @@ struct KeyGuideSample {
 struct KeyGuideRequest: Equatable {
     let enabled: Bool
     let revision: Int
-    let mode: OverlayMode
 }
 
 /// A visual copy only; it never participates in hit testing or target activation.

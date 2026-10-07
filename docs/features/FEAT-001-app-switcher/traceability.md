@@ -32,11 +32,15 @@ upstream: [SPEC-001]
 
 ## 状态与证据边界
 
+2026-10-06：AC-01/09 → `SequenceHotKey` / `SequenceInputProbe` → TKT-024 → TEST-026。首次 F 滞留、第二次放行两个 F 的回归与源码修复见[诊断记录](f-key-delay-diagnosis-2026-10-06.md)。最初仅隔离验证；随后按 owner 授权关闭本机 F→J，并完成 [0.6.1 安装交付](local-input-fix-release-0.6.1.md)，保留该关闭选择与 ⌘E。安装后隔离输入 33/33、运行态拦截式键盘 tap 为 0；owner 反馈当前使用效果 OK。开启 F→J 后的实体键 / 输入法时序仍待验证。
+
 AC-16/17/18 → `KeyRemapping` / `KeyAssigner` / `KeyMappingStore` / `OverlayController` / `OverlayPanel` / `OverlayView` / `KeyDragVisual` → TKT-018 → TEST-019（CoreTests + 独立交互夹具 + 制品检查）；证据见[拖拽记录](key-drag-2026-09-27.md)。
 
 AC-19/20 → `OverlayView` / `OverlayPanel` / `OverlayController` / `AppQuitService` / `QuitNoticePanel` / `ProcessStartTimestamp` → TKT-019 → TEST-020。AC-21 → TKT-019 桌面技术门槛 → TEST-021；当前未实现、不暴露伪桌面按钮。
 
 AC-15 → `OverlayAppearanceStore` / `OverlayStyle` / `OverlayPalette` / `MaterialKeycapStyle` / `OverlayPanel` → TKT-017 → TEST-018；同时回归 AC-10 / AC-14。证据统一见[三主题记录](appearance-themes-2026-09-26.md)。
+
+2026-10-04：AC-10/14/15 → TKT-023 → TEST-025 → [0.6.0 原生材质交付](native-materials-release-0.6.0.md)。替代旧主题的材质与差异布局，保持偏好格式和切换逻辑；原生合成验收通过、已本机安装，锁屏后的现场复验待完成。
 
 | 项 | 状态 |
 | --- | --- |

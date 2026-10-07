@@ -11,7 +11,11 @@ upstream: [SPEC-001, RES-002]
 
 ## 方案与边界
 
-沿用 SwiftPM + CLT、SwiftUI 内容视图、AppKit 菜单栏 agent（`LSUIElement=true`）和可接收键盘的 NSPanel。初次唤出只读取运行 App，默认每个普通进程一个键位；用户按 Tab 后异步发现窗口。窗口模式是全局候选视图，不是进入单个 App 的子菜单。
+2026-10-03 TKT-023 / 0.6.0：owner 已审阅并批准[材质三款原型](prototypes/smoked-glass-20261003/README.md)接入项目及本机换包。当前表面为立体曜黑、银瓷、墨金，统一面板最大 1232 pt、22 pt 圆角、24 pt 内距、12 pt 键间距；保持固定键位命中区，不增加主题专属详情布局。`OverlayPalette` 集中定义不透明面板、键帽、切边、内凹和选中文字；`MaterialKeycapStyle` 仅移动键面 2 pt，减少动效关闭位移。选中键分别为银白、深色、暗面金边，标记不只依赖颜色。`noirGold` 保留旧 `smoke` 存储值，读配置不重写，旧版可回读；不改变快捷键、映射 schema、激活逻辑、权限或依赖。下文早期三款布局描述为历史，以此条与 AC-15 / TEST-025 为准。
+
+2026-10-03 范围覆盖：用户界面只保留应用级切换。下文窗口 token、能力探测、窗口聚焦与旧双模式 UI 的描述保留为历史 / 内部诊断设计，不再是用户入口；以[当前收敛记录](application-only-2026-10-03.md)及 SPEC-001 AC-22 为准。
+
+沿用 SwiftPM + CLT、SwiftUI 内容视图、AppKit 菜单栏 agent（`LSUIElement=true`）和可接收键盘的 NSPanel。唤出只读取运行 App，每个普通进程一个键位。`OverlayController` 移除窗口枚举、模式状态及其异步任务；`OverlayPanel` / `OverlayView` 不再接受模式参数或切换回调。Tab 不改变快照。底层 Provider / WindowAccess 和其隔离探针继续保留，不改变已验证的应用激活路径。
 
 采用公开 AX 对象作为短期控制身份：枚举时注册对象，Domain / UI 只拿不透明 token。标题只是展示字段，不能作查找键；CG 窗口清单、数字编号、几何相似和 bundle ID 首个实例都不用于猜测目标对象。能力不足的 App 整体保留应用入口；窗口操作失败给中文反馈，不再次隐式尝试别窗。用户已转到无关 App 时保留消息至下次唤出，避免失败面板抢焦点。
 
@@ -37,7 +41,7 @@ TKT-019 的正常退出路径与上述切换路径分离：应用卡片叉携带
 | `ShortcutSettingsWindow` / `ShortcutController` | 独立原生设置窗管理草稿与局部录制；协调校验、Carbon 注册和独立配置原子写入，失败保留原配置；不改 `UsageStore` |
 | `AppShortcut` / `ShortcutPreferences` / `ShortcutStore` | Core 的物理键码、修饰位、有效组合与已知保留组合规则；Kit 负责独立 `shortcuts.json` 的校验读取与原子保存 |
 | `AccessibilityGate` | 辅助功能检测、说明、系统设置入口；无 AX 权限仍可保留 App 级候选 |
-| `OverlayController` | 两模式会话、加载 / 取消 / 激活状态、单次提交、generation 校验，编排 Provider、Domain 与 UI |
+| `OverlayController` | 单一应用快照、取消 / 激活状态、单次提交，编排 Provider、Domain 与 UI；不启动窗口探测 |
 | `OverlayView` / `OverlayPanel` | SF / 石墨视觉、真实图标、候选可访问名称、选择焦点、中文状态；键盘与鼠标共用目标回调 |
 
 窗口标题可能包含敏感内容。经辅助功能读取的标题和 AX 引用只存在于当前内存快照，禁止日志、统计、配置和测试资产记录真实标题；F+J 不记录逐键输入。没有网络、账号、屏幕内容、录屏请求或私有 API。App 身份枚举与 App 激活不被错误描述为一律需要辅助功能；窗口控制受系统 AX 授权及目标 App 实现约束。
@@ -53,7 +57,7 @@ TKT-019 的正常退出路径与上述切换路径分离：应用卡片叉携带
 
 ## 激活与错误
 
-- 选择 App：验证 PID / bundle 身份 / 启动时间仍对应原实例；将解析符号链接后的 `bundleURL` 相同进程作为身份核对范围；两侧 `executableURL` 均已知且解析后不同时，排除明确不同可执行文件的辅助进程；任一可执行文件路径未知时仍保守计入。仅当范围内只剩所选运行实例时调用 `NSWorkspace.openApplication`，配置 `activates=false`、`allowsRunningApplicationSubstitution=false`、`createsNewApplicationInstance=false`。完成回调复核返回进程的 PID / 启动时间，随后 `yieldActivation` → 激活原进程 → 有限等待并读回 frontmost PID。同安装路径及相同可执行文件的真实多实例，或路径信息不足形成的歧义，仍直接失败并提示选择具体窗口；缺少 `.app` bundle URL 时仅精确 PID 激活，不保证恢复窗口。请求失败或身份变化给明确失败，不把另一实例当作原目标。
+- 选择 App：验证 PID / bundle 身份 / 启动时间仍对应原实例；将解析符号链接后的 `bundleURL` 相同进程作为身份核对范围；两侧 `executableURL` 均已知且解析后不同时，排除明确不同可执行文件的辅助进程；任一可执行文件路径未知时仍保守计入。仅当范围内只剩所选运行实例时调用 `NSWorkspace.openApplication`，配置 `activates=false`、`allowsRunningApplicationSubstitution=false`、`createsNewApplicationInstance=false`。完成回调复核返回进程的 PID / 启动时间，随后 `yieldActivation` → 激活原进程 → 有限等待并读回 frontmost PID。同安装路径及相同可执行文件的真实多实例，或路径信息不足形成的歧义，仍直接失败并提示在原应用中操作所需实例；缺少 `.app` bundle URL 时仅精确 PID 激活，不保证恢复窗口。请求失败或身份变化给明确失败，不把另一实例当作原目标。
 - 选择窗口：验证 token 所属 PID / 对象有效 → 仅对目标解除最小化（如必要）→ 激活目标 App、设目标 `AXMain`、执行 `AXRaise` → 有限等待并核对 PID 和 focused window 对象。
 - App reopen 完成回调的等待预算为 2 秒，配置不弹出额外系统提示、不加入最近项目；等待期间检查取消。迟到回调只写回结果，不能自行激活；已发给系统的 reopen 请求不可撤销，因此取消只能阻止尚未发出的请求或后续激活，不能承诺目标 App 从未处理请求。
 - 能力探测不是成功保证；对象可在按键前失效、App 可忽略动作、系统可延迟换桌面。动作错误、超时、焦点不符有独立失败结果。前台仍为本应用或目标 App 时回应用模式给出说明；用户已经转到无关 App 时不抢前台，下次唤出再显示待处理消息。
@@ -109,6 +113,8 @@ TKT-014 明确操作结果与历史状态的区别：`endRecording()` 只返回�
 配置存于 `~/Library/Application Support/AppSwitcher/shortcuts.json`，只保存物理键码、修饰位与 F→J 开关，单一写入责任归 `ShortcutController`，由 `ShortcutStore` 执行原子写入。缺失使用默认；损坏或无效配置保留原文件并提示默认降级，后续明确保存才覆盖。启动时有效保存组合被占用则提示不可用并保留菜单设置入口，不擅自换键；默认注册失败也明确反馈。`usage.json` 不迁移、不改写，窗口标题和逐键输入不进配置。0.3.0 已实现并本机安装，实际命令与验证边界见 QA-001 / REL-001。配置损坏提示保留至保存；F→J 权限不足单独提示，菜单只列实际运行手势。F→J 也使用触发代次使停用或暂停前排队事件失效。
 
 ## 验证与追溯
+
+2026-10-06 TKT-024：`SequenceHotKey` 给 session 回放分配实例前缀与序号，在识别和计时前处理回放身份。未送达事件只保留在内存，送达、被前置放行或取消后退役；旧回声不再进入手势状态机。回调内使用当前 `CGEventTapProxy` 将暂扣输入置于当前物理事件之前；回调外的超时/停用使用带身份的 session 回放。F 的松开与按下共同暂存；覆盖层暂停取消未送达前缀并保留已送达按下的配对松开；手势消费的松键及长按重复单独跟踪，停止监听时清理。注入时钟和回放出口支持不注册全局 tap、不向系统发输入的真实 handler 回归。原生输入法与系统链路的验收不被隔离探针替代，详见[诊断记录](f-key-delay-diagnosis-2026-10-06.md)。
 
 2026-09-27 TKT-018：应用图标拖拽由 SwiftUI 局部手势、可见键框与副本渲染实现，不使用跨应用拖放或系统剪贴板。Controller 检查会话/模式/候选身份，Core 生成当前快照的移动或交换，Kit 原子保存后才提交 UI；窗口模式自动分配保持。设计与 schema 见[拖拽记录](key-drag-2026-09-27.md)、[ADR-0003](../../adr/0003-application-key-bindings.md)。
 

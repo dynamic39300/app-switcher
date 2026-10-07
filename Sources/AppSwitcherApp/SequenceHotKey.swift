@@ -20,7 +20,13 @@ final class SequenceHotKey {
     var onTrigger: (() -> Void)?
     /// 覆盖层显示期间挂起序列检测。
     var suspended = false {
-        didSet { if suspended { triggerGeneration &+= 1 } }
+        didSet {
+            if suspended {
+                triggerGeneration &+= 1
+                disarm(reinject: false)
+                discardPendingPresses()
+            }
+        }
     }
     /// 录制和覆盖层分别管理暂停原因，结束录制不能意外解除覆盖层暂停。
     var recordingSuspended = false {
@@ -41,15 +47,28 @@ final class SequenceHotKey {
     private var armed = false
     private var armedAt = 0.0
     private var armedFEvent: CGEvent?
+    private var armedFKeyUp: CGEvent?
+    private var consumedKeyUps: Set<CGKeyCode> = []
     private var lastKeyAt = 0.0
     private var timer: DispatchSourceTimer?
     private var triggerGeneration: UInt64 = 0
+    private let clock: () -> Double
+    private let replay: (CGEvent) -> Void
+    private let replayPrefix = UInt64(UInt32.random(in: 1...UInt32.max)) << 32
+    private var replaySerial: UInt32 = 0
+    private var pendingReplays: [CGEvent] = []
+    private var detachedReplayIDs: Set<Int64> = []
 
+    init(clock: @escaping () -> Double = { Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000_000 },
+         replay: @escaping (CGEvent) -> Void = { $0.post(tap: .cgSessionEventTap) }) {
+        self.clock = clock
+        self.replay = replay
+    }
 
-    private init() {}
-
-    private static let callback: CGEventTapCallBack = { _, type, event, _ in
-        SequenceHotKey.shared.handle(type: type, event: event)
+    private static let callback: CGEventTapCallBack = { proxy, type, event, _ in
+        SequenceHotKey.shared.handle(type: type, event: event, replayBeforeCurrent: {
+            $0.tapPostEvent(proxy)
+        })
     }
 
     func start() {
@@ -80,31 +99,60 @@ final class SequenceHotKey {
     func stop() {
         triggerGeneration &+= 1
         disarm(reinject: true)
+        // Posted input can be delivered while the tap is absent. Never proxy-send it again.
+        detachedReplayIDs.formUnion(pendingReplays.map { $0.getIntegerValueField(.eventSourceUserData) })
+        pendingReplays.removeAll()
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
         if let runSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), runSource, .commonModes) }
         if let tap { CFMachPortInvalidate(tap) }
         runSource = nil
         tap = nil
+        consumedKeyUps.removeAll()
     }
 
-    private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+    func handle(type: CGEventType, event: CGEvent,
+                replayBeforeCurrent: (CGEvent) -> Void) -> Unmanaged<CGEvent>? {
         // 系统超时禁用 tap 时重新启用（标准防御）
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let t = tap { CGEvent.tapEnable(tap: t, enable: true) }
             return Unmanaged.passUnretained(event)
         }
         guard type == .keyDown || type == .keyUp else { return Unmanaged.passUnretained(event) }
-
-        let now = Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000_000
-        defer { lastKeyAt = now }
-
-        if recordingSuspended { return Unmanaged.passUnretained(event) }
-        if suspended {
-            if armed { disarm(reinject: false) } // 丢弃暂扣的 F，避免漏进覆盖层
+        // Retired echoes are swallowed; a live replay never participates in recognition.
+        let replayID = event.getIntegerValueField(.eventSourceUserData)
+        if UInt64(bitPattern: replayID) & 0xFFFF_FFFF_0000_0000 == replayPrefix {
+            if detachedReplayIDs.remove(replayID) != nil { return Unmanaged.passUnretained(event) }
+            guard let index = pendingReplays.firstIndex(where: {
+                $0.getIntegerValueField(.eventSourceUserData) == replayID
+            }) else { return nil }
+            let preceding = Array(pendingReplays.prefix(index))
+            pendingReplays.removeFirst(index + 1)
+            preceding.forEach(replayBeforeCurrent)
             return Unmanaged.passUnretained(event)
         }
 
+        // Physical input may arrive before a session-posted replay returns to this tap.
+        let pending = pendingReplays
+        pendingReplays.removeAll()
+        pending.forEach(replayBeforeCurrent)
+
+        let now = clock()
+        defer { lastKeyAt = now }
         let keyCode = CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode))
+        if consumedKeyUps.contains(keyCode) {
+            if type == .keyUp {
+                consumedKeyUps.remove(keyCode)
+                return nil
+            }
+            if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return nil }
+            consumedKeyUps.remove(keyCode)
+        }
+
+        if recordingSuspended { return Unmanaged.passUnretained(event) }
+        if suspended {
+            return Unmanaged.passUnretained(event)
+        }
+
         let flags = event.flags
         let hasModifiers = flags.contains(.maskCommand) || flags.contains(.maskAlternate)
             || flags.contains(.maskControl) || flags.contains(.maskNumericPad) || flags.contains(.maskSecondaryFn)
@@ -112,8 +160,10 @@ final class SequenceHotKey {
         if armed {
             if type == .keyDown {
                 let elapsedMs = (now - armedAt) * 1000
-                if !hasModifiers && keyCode == jCode && elapsedMs <= windowMs {
+                if !hasModifiers && keyCode == jCode && elapsedMs <= windowMs
+                    && event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
                     disarm(reinject: false)
+                    consumedKeyUps.insert(jCode)
                     let generation = triggerGeneration
                     DispatchQueue.main.async { [weak self] in
                         guard let self, self.triggerGeneration == generation, self.tap != nil,
@@ -122,24 +172,29 @@ final class SequenceHotKey {
                     }
                     return nil // 吞掉 J
                 }
-                // 其他键（含带修饰键、超时的 J）：先回放暂扣的 F，再放行当前键，保持字符顺序
-                disarm(reinject: true)
+                // The tap proxy places buffered input before the returned interrupting key.
+                disarm(reinject: true, deliver: replayBeforeCurrent)
                 return Unmanaged.passUnretained(event)
             }
-            // keyUp 直通；armed 继续等待（F 松开后再按 J 的 tap-tap 也算序列）
+            // Keep the matching release behind its buffered press, including tap-tap F/J.
+            if keyCode == fCode {
+                armedFKeyUp = event.copy()
+                return nil
+            }
             return Unmanaged.passUnretained(event)
         }
 
         // 未 armed：仅「空闲 + 无修饰 + F keyDown」才暂扣进入 armed
-        if type == .keyDown && keyCode == fCode && !hasModifiers {
+        if type == .keyDown && keyCode == fCode && !hasModifiers
+            && event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
             let idleNow = (now - lastKeyAt) * 1000
             if idleNow >= idleMs {
                 armed = true
                 armedAt = now
                 armedFEvent = event.copy()
+                armedFKeyUp = nil
                 scheduleTimeout()
                 return nil
-            } else {
             }
         }
         return Unmanaged.passUnretained(event)
@@ -150,22 +205,53 @@ final class SequenceHotKey {
         let t = DispatchSource.makeTimerSource(queue: .main)
         t.schedule(deadline: .now() + windowMs / 1000)
         t.setEventHandler { [weak self] in
-            guard let self, self.armed else { return }
-            self.disarm(reinject: true)
+            self?.handleTimeout()
         }
         t.resume()
         timer = t
     }
 
+    func handleTimeout() {
+        guard armed else { return }
+        disarm(reinject: true)
+    }
+
     private func disarm(reinject: Bool) {
+        disarm(reinject: reinject, deliver: enqueueReplay)
+    }
+
+    private func disarm(reinject: Bool, deliver: (CGEvent) -> Void) {
         timer?.cancel()
         timer = nil
         armed = false
         let e = armedFEvent
+        let up = armedFKeyUp
         armedFEvent = nil
+        armedFKeyUp = nil
         if reinject, let e {
-            // 回放到会话（前台 App 收到原字符）；回放事件经 tap 时 idle 不足阈值，不会被再次暂扣
-            e.post(tap: .cgSessionEventTap)
+            deliver(e)
+            if let up { deliver(up) }
+        } else if e != nil, up == nil {
+            consumedKeyUps.insert(fCode)
         }
+    }
+
+    private func enqueueReplay(_ event: CGEvent) {
+        replaySerial &+= 1
+        let identifier = Int64(bitPattern: replayPrefix | UInt64(replaySerial))
+        event.setIntegerValueField(.eventSourceUserData, value: identifier)
+        pendingReplays.append(event)
+        replay(event)
+    }
+
+    private func discardPendingPresses() {
+        let pendingDowns = Set(pendingReplays.filter { $0.type == .keyDown }.map {
+            CGKeyCode($0.getIntegerValueField(.keyboardEventKeycode))
+        })
+        let pendingUps = Set(pendingReplays.filter { $0.type == .keyUp }.map {
+            CGKeyCode($0.getIntegerValueField(.keyboardEventKeycode))
+        })
+        consumedKeyUps.formUnion(pendingDowns.subtracting(pendingUps))
+        pendingReplays.removeAll { pendingDowns.contains(CGKeyCode($0.getIntegerValueField(.keyboardEventKeycode))) }
     }
 }

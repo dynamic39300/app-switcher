@@ -1,0 +1,242 @@
+{
+  "date": "2026-10-03",
+  "scope": "Browser-only material variants; no native activation or installed-app changes",
+  "checks": [
+    {
+      "check": "obsidian-desktop",
+      "pass": true,
+      "actual": {
+        "background": "none",
+        "blur": "none",
+        "images": true,
+        "key": {
+          "bottom": 569.5,
+          "height": 136,
+          "left": 666.5,
+          "right": 773.5,
+          "top": 433.5,
+          "width": 107,
+          "x": 666.5,
+          "y": 433.5
+        },
+        "material": "obsidian",
+        "panel": {
+          "bottom": 803.5,
+          "height": 611,
+          "left": 104,
+          "right": 1336,
+          "top": 192.5,
+          "width": 1232,
+          "x": 104,
+          "y": 192.5
+        },
+        "scroll": 1440,
+        "selected": "G",
+        "width": 1440
+      }
+    },
+    {
+      "check": "porcelain-desktop",
+      "pass": true,
+      "actual": {
+        "background": "none",
+        "blur": "none",
+        "images": true,
+        "key": {
+          "bottom": 569.5,
+          "height": 136,
+          "left": 666.5,
+          "right": 773.5,
+          "top": 433.5,
+          "width": 107,
+          "x": 666.5,
+          "y": 433.5
+        },
+        "material": "porcelain",
+        "panel": {
+          "bottom": 803.5,
+          "height": 611,
+          "left": 104,
+          "right": 1336,
+          "top": 192.5,
+          "width": 1232,
+          "x": 104,
+          "y": 192.5
+        },
+        "scroll": 1440,
+        "selected": "G",
+        "width": 1440
+      }
+    },
+    {
+      "check": "noir-gold-desktop",
+      "pass": true,
+      "actual": {
+        "background": "none",
+        "blur": "none",
+        "images": true,
+        "key": {
+          "bottom": 569.5,
+          "height": 136,
+          "left": 666.5,
+          "right": 773.5,
+          "top": 433.5,
+          "width": 107,
+          "x": 666.5,
+          "y": 433.5
+        },
+        "material": "noir-gold",
+        "panel": {
+          "bottom": 803.5,
+          "height": 611,
+          "left": 104,
+          "right": 1336,
+          "top": 192.5,
+          "width": 1232,
+          "x": 104,
+          "y": 192.5
+        },
+        "scroll": 1440,
+        "selected": "G",
+        "width": 1440
+      }
+    },
+    {
+      "check": "identical-panel-and-key-geometry",
+      "pass": true
+    },
+    {
+      "check": "porcelain-mobile-long-name",
+      "pass": true,
+      "actual": {
+        "client": 375,
+        "keyboard": 880,
+        "nameHeight": 30,
+        "scroll": 375,
+        "selected": "G",
+        "width": 390
+      }
+    },
+    {
+      "check": "noir-gold-mobile-long-name",
+      "pass": true,
+      "actual": {
+        "client": 375,
+        "keyboard": 880,
+        "nameHeight": 30,
+        "scroll": 375,
+        "selected": "G",
+        "width": 390
+      }
+    },
+    {
+      "check": "porcelain-pointer-drag",
+      "pass": true
+    },
+    {
+      "check": "material-switch-retains-mapping",
+      "pass": true
+    },
+    {
+      "check": "noir-gold-single-click",
+      "pass": true
+    },
+    {
+      "check": "porcelain-letter-key",
+      "pass": true
+    },
+    {
+      "check": "settings-enter-and-reduced-motion",
+      "pass": true
+    },
+    {
+      "check": "38-key-scene",
+      "pass": true
+    },
+    {
+      "check": "porcelain-empty-recovery",
+      "pass": true
+    },
+    {
+      "check": "porcelain-error-feedback",
+      "pass": true
+    },
+    {
+      "check": "material-url-restore",
+      "pass": true
+    }
+  ],
+  "console": [],
+  "geometry": [
+    {
+      "id": "obsidian",
+      "panel": {
+        "bottom": 803.5,
+        "height": 611,
+        "left": 104,
+        "right": 1336,
+        "top": 192.5,
+        "width": 1232,
+        "x": 104,
+        "y": 192.5
+      },
+      "key": {
+        "bottom": 569.5,
+        "height": 136,
+        "left": 666.5,
+        "right": 773.5,
+        "top": 433.5,
+        "width": 107,
+        "x": 666.5,
+        "y": 433.5
+      }
+    },
+    {
+      "id": "porcelain",
+      "panel": {
+        "bottom": 803.5,
+        "height": 611,
+        "left": 104,
+        "right": 1336,
+        "top": 192.5,
+        "width": 1232,
+        "x": 104,
+        "y": 192.5
+      },
+      "key": {
+        "bottom": 569.5,
+        "height": 136,
+        "left": 666.5,
+        "right": 773.5,
+        "top": 433.5,
+        "width": 107,
+        "x": 666.5,
+        "y": 433.5
+      }
+    },
+    {
+      "id": "noir-gold",
+      "panel": {
+        "bottom": 803.5,
+        "height": 611,
+        "left": 104,
+        "right": 1336,
+        "top": 192.5,
+        "width": 1232,
+        "x": 104,
+        "y": 192.5
+      },
+      "key": {
+        "bottom": 569.5,
+        "height": 136,
+        "left": 666.5,
+        "right": 773.5,
+        "top": 433.5,
+        "width": 107,
+        "x": 666.5,
+        "y": 433.5
+      }
+    }
+  ],
+  "note": "Initial mobile assertion incorrectly required scrollWidth === innerWidth; corrected to scrollWidth <= clientWidth to allow the vertical scrollbar. Both new materials passed."
+}

@@ -52,8 +52,12 @@ actor WindowAccess {
                       AXUIElementSetMessagingTimeout(window, timeout) == .success,
                       string(window, kAXRoleAttribute) == kAXWindowRole as String,
                       let title = string(window, kAXTitleAttribute),
-                      title.utf8.count <= 2048,
-                      supportsRaise(window),
+                      title.utf8.count <= 2048 else {
+                    unavailable.insert(app.pid)
+                    break
+                }
+                if isAuxiliaryWindow(window, title: title) { continue }
+                guard supportsRaise(window),
                       isSettable(window, kAXMainAttribute),
                       let minimized = boolean(window, kAXMinimizedAttribute),
                       !minimized || isSettable(window, kAXMinimizedAttribute) else {
@@ -72,6 +76,7 @@ actor WindowAccess {
                     targetToken: token, canRaise: true, canSetMain: true
                 ))
             }
+            if !withinProbeBudget { unavailable.insert(app.pid) }
             descriptors.append(contentsOf: appDescriptors)
         }
         let result = CandidateFactory.makeWindowCandidates(
@@ -156,6 +161,15 @@ actor WindowAccess {
               AXUIElementCopyAttributeValue(application, kAXWindowsAttribute as CFString, &value) == .success,
               let windows = value as? [AXUIElement], windows.count == count else { return nil }
         return windows
+    }
+
+    private func isAuxiliaryWindow(_ window: AXUIElement, title: String) -> Bool {
+        guard title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              string(window, kAXSubroleAttribute) == kAXUnknownSubrole as String,
+              withinProbeBudget else { return false }
+        var settable: DarwinBoolean = false
+        return AXUIElementIsAttributeSettable(window, kAXMainAttribute as CFString, &settable) == .success
+            && !settable.boolValue
     }
 
     private func string(_ element: AXUIElement, _ attribute: String) -> String? {

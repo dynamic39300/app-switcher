@@ -1,0 +1,32 @@
+/* One surface spans the panel. Keys never restart or move the artwork. */
+body { --panorama-opacity: .9; --key-wash: #ffffff38; --key-hover: #ffffff60; --key-selected: #ffffff78; --key-rim: #ffffff90; --key-shadow: #21313b20; }
+body[data-material='cloud'] { --panorama-opacity: .65; }
+#panel { isolation: isolate; }
+#panel::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--pattern) center / 100% 100% no-repeat; opacity: var(--panorama-opacity); }
+#panel .key-pattern { display: none; }
+#panel .key { background: transparent; box-shadow: 0 4px 5px -3px var(--key-shadow); }
+#panel .key-face { inset: 0 0 3px; background: var(--key-wash); box-shadow: inset 0 1px 1px var(--key-rim), inset 0 -1px 1px var(--key-shadow); }
+#panel .key-face::after { box-shadow: inset 0 0 0 1px var(--key-rim); opacity: .4; }
+#panel .key:not(.empty):hover .key-face { background: var(--key-hover); transform: translateY(-1px); }
+#panel .key.selected .key-face { background: var(--key-selected); box-shadow: inset 0 0 0 1px var(--accent), 0 3px 5px -3px var(--key-shadow); }
+#panel .key.empty { background: #20313b06; box-shadow: inset 0 0 0 1px #20313b13; }
+#panel .key.drop-ready { outline: 2px dashed var(--accent); background: var(--key-hover); }
+#panel .key:active:not(.empty) .key-face, #panel .key.held .key-face { transform: translateY(2px); }
+#panel .app-name { text-shadow: 0 1px 2px #ffffffa0; }
+#panel .panel-footer { border-color: #263e4b20; box-shadow: none; }
+#panel .panel-actions .icon-button:hover { background: var(--key-hover); }
+body[data-tone='dark'] { --panorama-opacity: .75; --key-wash: #10202635; --key-hover: #10202665; --key-selected: #10202690; --key-rim: #e2eff04a; --key-shadow: #090f1338; }
+body[data-tone='dark'] #panel { background: var(--dark-key); }
+body[data-tone='dark'] #panel::before { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
+body[data-tone='dark'][data-material='tide'] #panel::before { background-image: url('assets/tide-dark.png'); filter: none; mix-blend-mode: normal; opacity: 1; }
+body[data-tone='dark'][data-material='cloud'] #panel { background: #743731; }
+body[data-tone='dark'][data-material='cloud'] #panel::before { opacity: .25; }
+body[data-tone='dark'] #panel .key.empty { background: #06101210; box-shadow: inset 0 0 0 1px #e2eff025; }
+body[data-tone='dark'] #panel .app-name { text-shadow: 0 1px 2px #0b161b90; }
+body[data-tone='dark'] #panel .key-letter { color: #f1f4f4; text-shadow: 0 1px 2px #0b161b80; }
+body[data-tone='dark'] #panel .panel-footer { border-color: #ffffff28; }
+body[data-tone='dark'] #panel .brand > span,
+body[data-tone='dark'] #panel .material-name,
+body[data-tone='dark'] #panel .panel-actions .icon-button { color: #e1e9e9; }
+.pattern-sheet { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 5px; background: var(--key-base); isolation: isolate; }
+[data-tone='dark'] .pattern-sheet { background: var(--dark-key); }

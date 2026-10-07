@@ -1,0 +1,133 @@
+{
+  "method": "Adjacent text-background spot checks and fixed interior points, JPEG; not exhaustive WCAG or whole-image equality",
+  "samples": [
+    {
+      "foreground": "rgb(201, 205, 208)",
+      "selector": "#app-count",
+      "x": 228.1484375,
+      "y": 250.25,
+      "background": [
+        45,
+        49,
+        50
+      ],
+      "contrast": 8.22,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(165, 176, 183)",
+      "selector": "[data-key=\"Q\"] .key-letter",
+      "x": 154.6640625,
+      "y": 302.5,
+      "background": [
+        41,
+        46,
+        49
+      ],
+      "contrast": 6.21,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(237, 241, 243)",
+      "selector": "[data-key=\"W\"] .key-letter",
+      "x": 276.0234375,
+      "y": 302.5,
+      "background": [
+        82,
+        87,
+        90
+      ],
+      "contrast": 6.44,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(21, 26, 29)",
+      "selector": "[data-key=\"G\"] .app-name",
+      "x": 675.5,
+      "y": 541.5,
+      "background": [
+        210,
+        215,
+        219
+      ],
+      "contrast": 12.1,
+      "pass": true
+    },
+    {
+      "foreground": "rgb(244, 245, 245)",
+      "selector": "#current-name",
+      "x": 251.1484375,
+      "y": 772,
+      "background": [
+        31,
+        35,
+        38
+      ],
+      "contrast": 14.49,
+      "pass": true
+    }
+  ],
+  "backgroundIndependence": [
+    {
+      "x": 180,
+      "y": 360,
+      "white": [
+        41,
+        45,
+        48
+      ],
+      "black": [
+        41,
+        45,
+        48
+      ],
+      "delta": 0
+    },
+    {
+      "x": 730,
+      "y": 650,
+      "white": [
+        29,
+        33,
+        36
+      ],
+      "black": [
+        29,
+        33,
+        36
+      ],
+      "delta": 0
+    },
+    {
+      "x": 1150,
+      "y": 620,
+      "white": [
+        28,
+        32,
+        35
+      ],
+      "black": [
+        28,
+        32,
+        35
+      ],
+      "delta": 0
+    },
+    {
+      "x": 450,
+      "y": 230,
+      "white": [
+        45,
+        49,
+        50
+      ],
+      "black": [
+        45,
+        49,
+        50
+      ],
+      "delta": 0
+    }
+  ],
+  "pass": true
+}
