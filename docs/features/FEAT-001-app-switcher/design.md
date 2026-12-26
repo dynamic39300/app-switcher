@@ -131,3 +131,11 @@ TKT-011 是用户授权的局部视觉调整，由集成负责人维护 UI / 预
 2026-09-20 本机 macOS 26.6.2 / Apple Silicon / Swift 6.3.3 的 spike 验证了特定构建上的 Carbon 热键、可激活面板、App 激活及最小化处理；这些观察不能自动证明所有 App 的精确聚焦。2026-09-22 对 CG window number 排序避免 z-order 抖动的改动是既有工作，仍不能保证删除窗口后的编号稳定，RES-002 已隔离复现该边界。
 
 此前「Chrome / Chromium 的 AX 返回 0 所以不可用」「所有标题都必须录屏」「必须 Developer ID / TeamIdentifier 才能授权」是过宽推论，已被 [RES-002](multi-window-research-2026-09-24.md) 修正。AX 标题与 CG 标题的权限路径不同；签名影响授权身份稳定性，不构成本文无需证明的普遍权限禁令。当前窗口路径不需要 CG→AX 私有桥接、录屏或真实标题持久化。
+
+## 2026-10-15 覆盖层顶部与底部收紧
+
+`OverlayView` 顶部复用 `AppBranding.menuBarIcon` 的透明模板，28pt、使用主题正文色；不再把带黑底的 Finder 安装图标用于覆盖层。账号页与安装图标维持原品牌资源。标题18pt与数量11pt沿首基线同行，顶部内容34pt。底部采用分隔线、8pt间距与最小28pt状态行；左侧状态可伸缩，右侧三组提示固定，长反馈按实际内容增长。正常布局 chrome 预算由176pt降为143pt，键帽宽度与纵横比规则保持。合成预览补充760×430长反馈场景。证据见[布局记录](overlay-chrome-refinement-2026-10-15.md)。
+
+## 2026-10-15 键盘视觉下移
+
+`OverlayTheme` 把顶部34pt、键盘上32pt/下20pt、底部37pt和面板内边距组合为171pt常态chrome预算。`keyboardRegion` 非滚动分支显式frame到整个viewport并以center对齐；键位几何偏好从最终布局读取，避免用offset造成视觉/命中分离。滚动分支保持原有滚动与选中定位。扩高预览补1040×700场景，验证封顶后余量分配；设计依据与交付见[垂直布局记录](keyboard-vertical-balance-2026-10-15.md)。

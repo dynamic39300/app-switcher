@@ -1,5 +1,9 @@
 # app-switcher 项目配置
 
+当前本机版（2026-10-15）：0.6.3已从新DMG安装至 `/Applications/AppSwitcher.app` 并启动。顶部/底部间距改为32/20pt，非滚动键盘在额外高度内居中，保留透明Logo、同行底部、键帽比例、快捷键、应用键位与主题。旧0.6.2与旧DMG移入废纸篓。最终Release外观52、隔离输入33及安装后的面板交互51项通过，69张三主题合成预览完成；本轮间距的owner现场体验待反馈。Release/local/arm64、ad-hoc未公证。实际命令、摘要、短屏滚动取舍和回退见[垂直布局与0.6.3交付](docs/features/FEAT-001-app-switcher/keyboard-vertical-balance-2026-10-15.md)。下方为历史。
+
+上一版本（2026-10-15）：0.6.2已从新DMG安装到 `/Applications/AppSwitcher.app` 并启动，透明Logo与顶部/底部同行收紧，保留⌘E、F→J关闭、键位与银瓷主题。旧0.6.1和旧DMG已移入废纸篓。核心112、外观52、输入33、应用唤起10及退出5项通过；完整面板交互探针在既有标签读取处失败，CUA真实界面读取超时；owner随后反馈“显示和操作都正常”，透明Logo、单行底部及常用键鼠操作现场体验通过。Release/local/arm64、ad-hoc未公证，详见[0.6.2交付](docs/features/FEAT-001-app-switcher/local-ui-release-0.6.2-20261015.md)。下方为历史。
+
 2026-10-07：owner 授权将当前项目代码和相关资料提交并推送 Git。同步范围包含 0.6.1 原生代码、官网文案、研究及设计原型；本机安装包仍为本地测试制品，未发布官网。
 
 当前本机版（2026-10-06）：0.6.1 已从新 DMG 安装至 `/Applications/AppSwitcher.app` 并启动，包含 F 输入回放修复。保留 ⌘E、F→J 关闭、应用键位与墨金皮肤；运行态启用的拦截式键盘 tap 为 0。旧 0.6.0 安装、DMG 与构建副本已移到废纸篓。安装后隔离输入 33 项通过；owner 随后反馈已使用验证、效果 OK。启用 F→J 后的实体键与输入法矩阵仍未验证。未集成暂停的纹彩或其他未批准 Demo，未发布官网。制品、验证和回退见[0.6.1 输入修复交付](docs/features/FEAT-001-app-switcher/local-input-fix-release-0.6.1.md)。下列版本为历史。

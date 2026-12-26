@@ -80,8 +80,8 @@ struct OverlayView: View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
                 header
-                    .frame(height: 42)
-                    .padding(.bottom, 12)
+                    .frame(height: OverlayTheme.headerHeight)
+                    .padding(.bottom, OverlayTheme.keyboardTopSpacing)
                 if let appearanceNotice {
                     Text(appearanceNotice).font(.system(size: 11)).foregroundStyle(palette.warning)
                         .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
@@ -99,7 +99,7 @@ struct OverlayView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 footer
-                    .padding(.top, 12)
+                    .padding(.top, OverlayTheme.keyboardBottomSpacing)
             }
             .padding(OverlayTheme.panelPadding)
         }
@@ -219,15 +219,23 @@ struct OverlayView: View {
 
     private var headerDragArea: some View {
         HStack(spacing: 11) {
-            AppBrandMark()
-            VStack(alignment: .leading, spacing: 2) {
+            if let mark = AppBranding.menuBarIcon {
+                Image(nsImage: mark)
+                    .resizable().renderingMode(.template).interpolation(.high)
+                    .scaledToFit().foregroundStyle(palette.text)
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("AppSwitcher")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(palette.text)
                 Text(headerSubtitle)
                     .font(.system(size: 11))
                     .foregroundStyle(palette.secondaryText)
+                    .lineLimit(1)
             }
+            .fixedSize(horizontal: true, vertical: false)
             Spacer(minLength: 12)
         }
         .frame(maxHeight: .infinity)
@@ -258,6 +266,7 @@ struct OverlayView: View {
             }
         } else {
             keyboard(width: size.width, keyHeight: min(rowHeight, keyWidth * OverlayTheme.maximumKeyAspectRatio))
+                .frame(width: size.width, height: size.height, alignment: .center)
         }
     }
 
@@ -601,41 +610,48 @@ struct OverlayView: View {
     }
 
     private var footer: some View {
-        VStack(spacing: 7) {
+        VStack(spacing: 8) {
             Rectangle().fill(palette.border).frame(height: 1)
-            HStack(spacing: 7) {
-                if let message, !message.isEmpty {
-                    Image(systemName: feedbackIsSuccess ? "checkmark.circle" : "exclamationmark.circle")
-                        .foregroundStyle(feedbackIsSuccess ? palette.primary : palette.warning)
-                    Text(message)
-                        .foregroundStyle(feedbackIsSuccess ? palette.primary : palette.warning)
-                        .lineLimit(2)
-                } else if let candidate = inspectedCandidate {
-                    Image(systemName: "app")
-                        .foregroundStyle(palette.secondaryText)
-                    Text(candidate.displayName)
-                        .foregroundStyle(palette.text)
-                        .lineLimit(2)
-                    Spacer(minLength: 8)
-                } else {
-                    Text(keyMap.isEmpty ? (isLoading ? "可随时按 Esc 关闭" : "打开应用后再次唤出")
-                         : "按键或点按切换应用")
-                        .foregroundStyle(palette.secondaryText)
+            HStack(spacing: 20) {
+                footerStatus
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .layoutPriority(1)
+                HStack(spacing: 14) {
+                    shortcut("← ↑ ↓ →", text: "选择")
+                    shortcut("↵", text: "切换")
+                    shortcut("Esc", text: "关闭")
                 }
-                Spacer(minLength: 0)
+                .fixedSize()
             }
-            .font(.system(size: 11))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 28, alignment: .center)
-            HStack(spacing: 17) {
-                shortcut("← ↑ ↓ →", text: "选择")
-                shortcut("↵", text: "切换")
-                Spacer(minLength: 8)
-                shortcut("Esc", text: "关闭")
-            }
+            .frame(minHeight: 28)
         }
         .contentShape(Rectangle())
         .gesture(moveGesture)
+    }
+
+    private var footerStatus: some View {
+        HStack(spacing: 7) {
+            if let message, !message.isEmpty {
+                Image(systemName: feedbackIsSuccess ? "checkmark.circle" : "exclamationmark.circle")
+                    .foregroundStyle(feedbackIsSuccess ? palette.primary : palette.warning)
+                Text(message)
+                    .foregroundStyle(feedbackIsSuccess ? palette.primary : palette.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let candidate = inspectedCandidate {
+                Text(candidate.displayName)
+                    .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(candidate.displayName)
+            } else {
+                Text(keyMap.isEmpty ? (isLoading ? "可随时按 Esc 关闭" : "打开应用后再次唤出")
+                     : "按键或点按切换应用")
+                    .foregroundStyle(palette.secondaryText)
+                    .lineLimit(1)
+            }
+        }
+        .font(.system(size: 11))
+        .accessibilityElement(children: .combine)
     }
 
     private func shortcut(_ key: String, text: String) -> some View {

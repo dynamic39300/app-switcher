@@ -81,6 +81,14 @@ enum OverlayPreview {
         urls.append(try save("21-quit-controls-overflow", directory: directory, style: style, keyMap: overflowMap(), icons: icons,
                              selectedKey: Key("1", letter: false), width: 1040, height: 520,
                              previewQuitControls: true))
+        urls.append(try save("22-long-feedback-narrow", directory: directory, style: style, keyMap: applications, icons: icons,
+                             selectedKey: Key("S", letter: true),
+                             message: "未能切换到这个应用。应用状态可能已经变化，请重新选择后重试；如果仍然失败，请先打开目标应用。",
+                             width: 760, height: 430))
+        urls.append(try save("23-expanded-keyboard-region", directory: directory, style: style, keyMap: applications, icons: icons,
+                             selectedKey: Key("S", letter: true), width: 1040, height: 700))
+        urls.append(try save("24-short-screen-last-row", directory: directory, style: style, keyMap: longNames, icons: icons,
+                             selectedKey: Key("M", letter: true), width: 760, height: 430))
         return urls
     }
 
@@ -138,21 +146,10 @@ enum OverlayPreview {
                                showsDragGuide: showsDragGuide, onChangeDragGuide: { _ in },
                                previewQuitControls: previewQuitControls)
             .frame(width: size.width, height: size.height)
-        let png: Data
-        let minimumHeight: CGFloat = keyMap.keys.contains { !$0.isLetter } ? 720 : 604
-        if size.height < minimumHeight || isLoading || showsDragGuide {
-            // ImageRenderer omits native ScrollView and ProgressView content; render only this synthetic
-            // hosting view into a bitmap. This window is never ordered onto the user's screen.
-            png = try renderHosted(view, size: size, name: name)
-        } else {
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = 2
-            guard let cgImage = renderer.cgImage,
-                  let data = NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:]) else {
-                throw renderingError(name)
-            }
-            png = data
-        }
+        // Keep every size on the native rendering path so material colors stay comparable.
+        // ImageRenderer also omits native ScrollView and ProgressView content. This synthetic
+        // hosting window is never ordered onto the user's screen.
+        let png = try renderHosted(view, size: size, name: name)
         let url = directory.appendingPathComponent(name).appendingPathExtension("png")
         try png.write(to: url, options: .atomic)
         return url

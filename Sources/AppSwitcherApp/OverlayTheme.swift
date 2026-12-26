@@ -20,7 +20,12 @@ enum OverlayTheme {
     static let minimumKeyHeight: CGFloat = 58
     static let maximumKeyAspectRatio: CGFloat = 1.27
     static let maximumPanelWidth: CGFloat = 1232
-    static let panelChromeHeight: CGFloat = 176
+    static let headerHeight: CGFloat = 34
+    static let keyboardTopSpacing: CGFloat = 32
+    static let keyboardBottomSpacing: CGFloat = 20
+    static let footerHeight: CGFloat = 37
+    static let panelChromeHeight: CGFloat = panelPadding * 2 + headerHeight
+        + keyboardTopSpacing + keyboardBottomSpacing + footerHeight
     static let panelWidthFraction: CGFloat = 0.92
     static let panelHeightFraction: CGFloat = 0.82
     static let screenInset: CGFloat = 16

@@ -1,5 +1,17 @@
 # 命令索引
 
+## 当前：0.6.3键盘垂直留白版（2026-10-15，已安装）
+
+启动：`open /Applications/AppSwitcher.app`，保留⌘E、F→J关闭、银瓷。新包 `~/Downloads/AppSwitcher-0.6.3-local-test-20261015.dmg`，本地ad-hoc未公证；旧0.6.2已移入废纸篓。最终Release `--verify-appearance` 52项、`--verify-sequence-input` 33项，最终安装 `--verify-overlay-drag` 51项通过。合成渲染 `--render-preview build/previews/0.6.3-final` 69张。owner间距观感待体验，完整结果与回退见[0.6.3交付](../features/FEAT-001-app-switcher/keyboard-vertical-balance-2026-10-15.md)。以下为历史。
+
+## 历史：0.6.2本机UI收紧版（2026-10-15）
+
+启动：`open /Applications/AppSwitcher.app`，当前⌘E、F→J关闭、银瓷。新包 `~/Downloads/AppSwitcher-0.6.2-local-test-20261015.dmg`，本地ad-hoc未公证。安装、验证、完整交互与CUA限制见[0.6.2交付](../features/FEAT-001-app-switcher/local-ui-release-0.6.2-20261015.md)。下方候选与0.6.1为历史。
+
+## 2026-10-15 顶部与底部布局最初源码验证（随后安装0.6.2）
+
+`swift build --product AppSwitcherApp`；`.build/debug/AppSwitcherApp --verify-appearance`；`.build/debug/AppSwitcherApp --verify-branding`；`.build/debug/AppSwitcherApp --render-preview build/previews/20261015-chrome`。已生成63张合成预览，完整交互探针在新旧版本均有工具栏无障碍标签读取失败；实际结果与边界见[布局记录](../features/FEAT-001-app-switcher/overlay-chrome-refinement-2026-10-15.md)。该初始阶段安装保持0.6.1，随后交付上方0.6.2。
+
 ## 当前：0.6.1 本机输入修复版（2026-10-06，已安装）
 
 从 `~/Downloads/AppSwitcher-0.6.1-local-test-20261006.dmg` 实际安装并启动 `/Applications/AppSwitcher.app`，保留 ⌘E、F→J 关闭、键位与墨金皮肤。旧 0.6.0 制品移到废纸篓。启动命令：`open /Applications/AppSwitcher.app`；已安装程序的 `--verify-sequence-input` 33/33 通过。Release/local/arm64、本地自签名未公证。完整命令、检查、摘要及回退见[0.6.1 交付](../features/FEAT-001-app-switcher/local-input-fix-release-0.6.1.md)。下列为历史记录。
